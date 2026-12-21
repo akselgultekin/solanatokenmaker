@@ -1,6 +1,11 @@
 name = "solanatokenmaker"
+main = "src/worker.ts"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 # Bindings & secrets are configured directly in the Cloudflare Dashboard:
 #   Settings -> Bindings -> Add D1 database (Variable name: DB)
