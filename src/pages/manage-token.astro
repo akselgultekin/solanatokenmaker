@@ -266,6 +266,13 @@ const schema = {
 
   <script>
     import { getWalletState, onWalletChange, shortenAddress, type SolanaNetwork } from '../lib/wallet';
+    import {
+      burnTokensOnChain,
+      explorerTxUrl,
+      mintMoreTokensOnChain,
+      revokeAuthorityOnChain,
+      setAccountFreezeOnChain,
+    } from '../lib/solana-tx';
 
     const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
     const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
@@ -281,6 +288,10 @@ const schema = {
     const overviewEl = document.querySelector<HTMLElement>('#manage-overview');
     const loadBtn = document.querySelector<HTMLButtonElement>('#manage-load-btn');
 
+    let loadedMint: string | null = null;
+    let loadedProgram: 'spl' | 'token2022' = 'spl';
+    let loadedDecimals = 9;
+    let loadedNetwork: SolanaNetwork = 'devnet';
     let loadedMintAuthority: string | null = null;
     let loadedFreezeAuthority: string | null = null;
 
@@ -288,6 +299,20 @@ const schema = {
       if (!statusEl) return;
       statusEl.textContent = text;
       statusEl.classList.toggle('is-error', isError);
+    };
+
+    const setTxNote = (note: HTMLElement | null, text: string, signature?: string) => {
+      if (!note) return;
+      note.replaceChildren(document.createTextNode(text));
+      if (signature) {
+        note.append(document.createTextNode(' '));
+        const link = document.createElement('a');
+        link.href = explorerTxUrl(signature, loadedNetwork);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'View transaction on Explorer';
+        note.append(link);
+      }
     };
 
     const updateAuthorityMatches = () => {
@@ -324,10 +349,7 @@ const schema = {
 
     onWalletChange(() => updateAuthorityMatches());
 
-    form?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const mint = mintInput?.value.trim() || '';
-      const network: SolanaNetwork = networkSelect?.value === 'mainnet' ? 'mainnet' : 'devnet';
+    const inspectMint = async (mint: string, network: SolanaNetwork) => {
       if (!BASE58_RE.test(mint)) {
         setStatus('Please enter a valid Solana mint address (Base58, 32–44 characters).', true);
         return;
@@ -385,19 +407,22 @@ const schema = {
         }
 
         const info = parsed.info;
-        const decimals = Number(info.decimals ?? 0);
+        loadedMint = mint;
+        loadedNetwork = network;
+        loadedProgram = value.owner === TOKEN_2022_PROGRAM ? 'token2022' : 'spl';
+        loadedDecimals = Number(info.decimals ?? 0);
         const rawSupply = BigInt(info.supply ?? '0');
-        const divisor = 10n ** BigInt(decimals);
+        const divisor = 10n ** BigInt(loadedDecimals);
         const wholePart = (rawSupply / divisor).toLocaleString('en-US');
-        const fracRaw = (rawSupply % divisor).toString().padStart(decimals, '0').replace(/0+$/, '');
+        const fracRaw = (rawSupply % divisor).toString().padStart(loadedDecimals, '0').replace(/0+$/, '');
         const displaySupply = fracRaw ? `${wholePart}.${fracRaw}` : wholePart;
 
         loadedMintAuthority = info.mintAuthority ?? null;
         loadedFreezeAuthority = info.freezeAuthority ?? null;
 
         document.querySelector('#stat-program')!.textContent =
-          value.owner === TOKEN_2022_PROGRAM ? 'Token-2022' : 'Standard SPL';
-        document.querySelector('#stat-decimals')!.textContent = `${decimals} decimals`;
+          loadedProgram === 'token2022' ? 'Token-2022' : 'Standard SPL';
+        document.querySelector('#stat-decimals')!.textContent = `${loadedDecimals} decimals`;
         document.querySelector('#stat-supply')!.textContent = displaySupply;
         document.querySelector('#stat-raw-supply')!.textContent = `${rawSupply.toString()} raw units`;
         document.querySelector('#stat-mint-auth')!.textContent =
@@ -414,6 +439,13 @@ const schema = {
       } finally {
         if (loadBtn) loadBtn.disabled = false;
       }
+    };
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const mint = mintInput?.value.trim() || '';
+      const network: SolanaNetwork = networkSelect?.value === 'mainnet' ? 'mainnet' : 'devnet';
+      await inspectMint(mint, network);
     });
 
     // Tab switching
@@ -430,21 +462,96 @@ const schema = {
       });
     });
 
-    // Honest signing readiness feedback until Devnet tx builder is enabled
+    // Execute real on-chain management actions
     document.querySelectorAll<HTMLButtonElement>('[data-action-preview]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const actionName = btn.dataset.actionPreview || 'This action';
+      btn.addEventListener('click', async () => {
+        const actionName = btn.dataset.actionPreview || '';
         const section = btn.closest('section');
-        const note = section?.querySelector<HTMLElement>('[data-action-feedback]');
-        const wallet = getWalletState();
-        if (!note) return;
-        if (!wallet) {
-          note.textContent = `Connect your wallet first to prepare "${actionName}".`;
+        const note = section?.querySelector<HTMLElement>('[data-action-feedback]') ?? null;
+
+        if (!loadedMint) {
+          setTxNote(note, 'Inspect a mint address first before running an action.');
           return;
         }
-        note.textContent =
-          `Ready for Devnet integration: "${actionName}" transaction signing for ${shortenAddress(wallet.address)} will activate once the on-chain SPL transaction builder is enabled.`;
+        if (!getWalletState()) {
+          setTxNote(note, `Connect your wallet first to execute "${actionName}".`);
+          return;
+        }
+
+        btn.disabled = true;
+        setTxNote(note, `Waiting for wallet approval for "${actionName}" on ${loadedNetwork}...`);
+        try {
+          let sig = '';
+          if (actionName === 'Mint additional supply') {
+            const amount = (document.querySelector<HTMLInputElement>('#mint-amount')?.value || '').trim();
+            const recipientAddress = (document.querySelector<HTMLInputElement>('#mint-recipient')?.value || '').trim();
+            sig = await mintMoreTokensOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              decimals: loadedDecimals,
+              amount,
+              recipientAddress: recipientAddress || undefined,
+            });
+          } else if (actionName === 'Revoke Mint Authority') {
+            sig = await revokeAuthorityOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              authorityType: 'mint',
+            });
+          } else if (actionName === 'Revoke Freeze Authority') {
+            sig = await revokeAuthorityOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              authorityType: 'freeze',
+            });
+          } else if (actionName === 'Burn tokens') {
+            const amount = (document.querySelector<HTMLInputElement>('#burn-amount')?.value || '').trim();
+            sig = await burnTokensOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              decimals: loadedDecimals,
+              amount,
+            });
+          } else if (actionName === 'Freeze account' || actionName === 'Thaw account') {
+            const target = (document.querySelector<HTMLInputElement>('#freeze-account')?.value || '').trim();
+            sig = await setAccountFreezeOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              targetTokenAccount: target,
+              freeze: actionName === 'Freeze account',
+            });
+          } else {
+            setTxNote(
+              note,
+              'On-chain metadata update requires the Metaplex Token Metadata program (or Token-2022 metadata extension) and will be added next.',
+            );
+            return;
+          }
+
+          setTxNote(note, `${actionName} confirmed on ${loadedNetwork}!`, sig);
+          await inspectMint(loadedMint, loadedNetwork);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Transaction was cancelled or failed.';
+          setTxNote(note, `${actionName} failed: ${msg}`);
+        } finally {
+          btn.disabled = false;
+        }
       });
     });
+
+    // Auto-load mint from URL query params (e.g. /manage-token/?mint=...&network=devnet)
+    const params = new URLSearchParams(window.location.search);
+    const paramMint = params.get('mint')?.trim() || '';
+    const paramNet: SolanaNetwork = params.get('network') === 'mainnet' ? 'mainnet' : 'devnet';
+    if (paramMint && mintInput && networkSelect) {
+      mintInput.value = paramMint;
+      networkSelect.value = paramNet;
+      inspectMint(paramMint, paramNet);
+    }
   </script>
 </Base>

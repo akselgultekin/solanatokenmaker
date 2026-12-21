@@ -14,6 +14,8 @@ export interface SolanaWalletProvider {
   publicKey?: WalletPublicKey | null;
   connect(opts?: { onlyIfTrusted?: boolean }): Promise<{ publicKey: WalletPublicKey }>;
   disconnect(): Promise<void>;
+  signTransaction?<T>(transaction: T): Promise<T>;
+  signAndSendTransaction?<T>(transaction: T): Promise<{ signature: string }>;
   on?(event: string, handler: (...args: unknown[]) => void): void;
 }
 
@@ -51,7 +53,7 @@ const RPC_HOSTS: Record<SolanaNetwork, string> = {
   mainnet: 'api.mainnet-beta.solana.com',
 };
 
-function rpcEndpoint(network: SolanaNetwork): string {
+export function rpcEndpoint(network: SolanaNetwork): string {
   return ['https:', '', RPC_HOSTS[network]].join('/');
 }
 
