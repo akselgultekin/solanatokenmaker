@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import { guides, type Guide } from '../../lib/guides';
+import '../../styles/guides.css';
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const related = guides.filter((item) => item.slug !== guide.slug);
+const title = `${guide.title} | Solana Token Maker`;
+const siteUrl = new URL('/', Astro.site).toString();
+const guidesUrl = new URL('/guides/', Astro.site).toString();
+const pageUrl = new URL(`/guides/${guide.slug}/`, Astro.site).toString();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    url: pageUrl,
+    inLanguage: 'en',
+    mainEntityOfPage: pageUrl,
+    publisher: {
+      '@type': 'Organization',
+      name: 'Solana Token Maker',
+      url: siteUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: siteUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Guides',
+        item: guidesUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: guide.title,
+        item: pageUrl,
+      },
+    ],
+  },
+];
+---
+
+<Base title={title} description={guide.description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <SiteHeader active="guides" />
+
+  <main id="main" class="guides-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <a href="/guides/">Guides</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">{guide.category}</span>
+    </nav>
+
+    <article>
+      <header class="article-header">
+        <div class="article-meta">
+          <span>
+            {guide.index} / {guide.category}
+          </span>
+          <span>{guide.readTime}</span>
+        </div>
+        <h1>{guide.title}</h1>
+        <p class="article-lead">{guide.description}</p>
+      </header>
+
+      <div class="article-layout">
+        <div class="article-body">
+          {guide.sections.map((section) => (
+            <section class="article-section" id={section.id}>
+              <h2>{section.heading}</h2>
+              <p>{section.text}</p>
+            </section>
+          ))}
+
+          <div class="article-source">
+            <span>Primary reference documentation</span>
+            <a href={guide.source} target="_blank" rel="noopener noreferrer">
+              {guide.sourceLabel} <Icon name="diagonal" size={15} />
+            </a>
+          </div>
+        </div>
+
+        <aside class="article-sidebar" aria-label="Article navigation">
+          <nav class="article-toc" aria-label="On this page">
+            <h2>ON THIS PAGE</h2>
+            <ol>
+              {guide.sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`}>{section.heading}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="article-cta-card">
+            <h2>Try these settings in preview.</h2>
+            <p>
+              Explore supply, authorities, and Token-2022 options locally—no
+              wallet connection required.
+            </p>
+            <a class="button button-dark full-width" href="/create-token/">
+              Open Token Studio <Icon name="arrow" size={18} />
+            </a>
+          </div>
+        </aside>
+      </div>
+    </article>
+
+    <section class="related-guides" aria-labelledby="related-title">
+      <div class="related-guides-heading">
+        <h2 id="related-title">Continue reading</h2>
+        <a class="text-link" href="/guides/">
+          All guides <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <div class="related-grid">
+        {related.map((item) => (
+          <a class="guide-card" href={`/guides/${item.slug}/`}>
+            <div class="guide-card-meta">
+              <span>
+                {item.index} / {item.category}
+              </span>
+              <span>{item.readTime}</span>
+            </div>
+            <h2>{item.title}</h2>
+            <p>{item.description}</p>
+            <div class="guide-card-footer">
+              <span>Read guide</span>
+              <Icon name="arrow" size={18} />
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue reading" />
+</Base>

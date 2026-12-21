@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import { TOKEN_PRICING } from '../lib/pricing';
+import '../styles/pricing.css';
+
+const title = 'Pricing — Transparent Solana Token Creation Fees | Solana Token Maker';
+const description = `Flat service fees: ${TOKEN_PRICING.spl.serviceFee} SOL for Standard SPL and ${TOKEN_PRICING.token2022.serviceFee} SOL for Token-2022. Logo, metadata, links, and authority choices included. Network costs are separate.`;
+
+const pageUrl = new URL('/pricing/', Astro.site).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'Solana Token Creator',
+  description,
+  url: pageUrl,
+  offers: [
+    {
+      '@type': 'Offer',
+      name: `${TOKEN_PRICING.spl.label} Service Fee`,
+      price: TOKEN_PRICING.spl.serviceFee,
+      priceCurrency: 'SOL',
+      description: 'Flat service fee. Network transaction fees and account balances are separate.',
+      url: pageUrl,
+    },
+    {
+      '@type': 'Offer',
+      name: `${TOKEN_PRICING.token2022.label} Service Fee`,
+      price: TOKEN_PRICING.token2022.serviceFee,
+      priceCurrency: 'SOL',
+      description: 'Flat service fee. Network transaction fees and account balances are separate.',
+      url: pageUrl,
+    },
+  ],
+};
+---
+
+<Base title={title} description={description} schema={jsonLd}>
+
+  <SiteHeader active="pricing" />
+
+  <main id="main" class="pricing-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Pricing</span>
+    </nav>
+
+    <section class="pricing-hero" aria-labelledby="pricing-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> TRANSPARENT PRICING
+      </span>
+      <h1 id="pricing-title">
+        Simple flat fees.
+        <br /> <span class="heading-accent">Network costs separate.</span>
+      </h1>
+      <p class="pricing-lead">
+        No per-checkbox charges and no percentage of your token supply. Pick the
+        token standard that matches your project; logo, metadata, links, and
+        authority choices are included.
+      </p>
+    </section>
+
+    <section class="pricing-grid" aria-label="Service fee packages">
+      <article class="pricing-card">
+        <span class="pricing-card-label">THE ESSENTIALS</span>
+        <h2>{TOKEN_PRICING.spl.label}</h2>
+        <div class="pricing-amount">
+          <strong>{TOKEN_PRICING.spl.serviceFee} SOL</strong>
+          <span>service fee + network costs</span>
+        </div>
+        <p class="pricing-card-desc">
+          For straightforward community or product tokens using Solana’s
+          original Token Program and established wallet tooling.
+        </p>
+        <ul class="pricing-features">
+          <li>
+            <Icon name="check" size={18} /> Name, symbol, supply, and decimals
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Logo, description, and project links
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Off-chain JSON metadata setup
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Mint, freeze, and update authority
+            choices
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Configuration review & JSON export
+          </li>
+        </ul>
+        <a class="button button-dark full-width" href="/create-token/">
+          Configure Standard SPL <Icon name="arrow" size={18} />
+        </a>
+      </article>
+
+      <article class="pricing-card pricing-card-featured">
+        <span class="pricing-card-label">ADVANCED EXTENSIONS</span>
+        <h2>{TOKEN_PRICING.token2022.label}</h2>
+        <div class="pricing-amount">
+          <strong>{TOKEN_PRICING.token2022.serviceFee} SOL</strong>
+          <span>service fee + network costs</span>
+        </div>
+        <p class="pricing-card-desc">
+          For projects that need Token-2022 extensions such as transfer fees,
+          non-transferable tokens, or specialized account controls.
+        </p>
+        <ul class="pricing-features">
+          <li>
+            <Icon name="check" size={18} /> Everything in Standard SPL
+          </li>
+          <li>
+            <Icon name="check" size={18} /> On-mint metadata pointer option
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Transfer rules, issuer & display
+            extensions
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Groups, pointers, and recipient
+            account options
+          </li>
+          <li>
+            <Icon name="check" size={18} /> No per-extension or per-checkbox
+            fee
+          </li>
+        </ul>
+        <a class="button button-dark full-width" href="/create-token/">
+          Configure Token-2022 <Icon name="arrow" size={18} />
+        </a>
+      </article>
+    </section>
+
+    <section class="pricing-breakdown" aria-labelledby="breakdown-title">
+      <h2 id="breakdown-title">How the final cost works</h2>
+      <p>
+        We separate our platform service fee from Solana network expenses so
+        you never confuse a flat tool price with on-chain balances.
+      </p>
+      <div class="breakdown-grid">
+        <div class="breakdown-item">
+          <span>01 / PLATFORM</span>
+          <h3>Service fee</h3>
+          <p>
+            Fixed at {TOKEN_PRICING.spl.serviceFee} SOL for Standard SPL or{' '}
+            {TOKEN_PRICING.token2022.serviceFee} SOL for Token-2022.
+          </p>
+        </div>
+        <div class="breakdown-item">
+          <span>02 / SOLANA NETWORK</span>
+          <h3>Transaction fees</h3>
+          <p>
+            Estimated live at signing based on the instructions required by your
+            configuration. Not calculated in this frontend preview.
+          </p>
+        </div>
+        <div class="breakdown-item">
+          <span>03 / ON-CHAIN STORAGE</span>
+          <h3>Account balances</h3>
+          <p>
+            Minimum rent-exempt SOL balance for your mint, metadata, and
+            receiving token accounts. Larger extension sets require more SOL.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="pricing-preview-bar">
+      <p>
+        <strong>Frontend preview only.</strong> No wallet is connected, no
+        payment is collected, and unknown network costs are never shown as 0
+        SOL.
+      </p>
+      <a class="text-link" href="/guides/solana-token-creation-cost/">
+        Read the cost guide <Icon name="arrow" size={16} />
+      </a>
+    </div>
+
+    <section class="pricing-not-included" aria-labelledby="separate-title">
+      <h2 id="separate-title">Not included in token creation</h2>
+      <ul>
+        <li>Liquidity pools, deposited liquidity, or market making.</li>
+        <li>Exchange listings, verification badges, or third-party audits.</li>
+        <li>
+          Custom smart-contract development (for example, a custom transfer-hook
+          program).
+        </li>
+        <li>Future token-management transactions after the initial mint.</li>
+      </ul>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue browsing" />
+</Base>

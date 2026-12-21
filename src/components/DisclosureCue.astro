@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+const { compact = false } = Astro.props;
+---
+<span class:list={['disclosure-cue', { 'disclosure-cue-compact': compact }]} aria-hidden="true">
+  {!compact && <span class="disclosure-label"><span class="disclosure-label-show">Show</span><span class="disclosure-label-hide">Hide</span></span>}
+  <span class="disclosure-chevron"><Icon name="chevron-down" size={18}/></span>
+</span>

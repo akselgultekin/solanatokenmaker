@@ -1,0 +1,222 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/tools.css';
+
+const title = 'Solana Token Supply & Decimals Calculator | Solana Token Maker';
+const description =
+  'Calculate exact raw base units (u64) for any Solana SPL or Token-2022 supply and decimal setting. Free browser-only calculator, no wallet required.';
+const pageUrl = new URL('/tools/supply-calculator/', Astro.site).toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Solana Token Supply & Decimals Calculator',
+  url: pageUrl,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  description,
+};
+---
+
+<Base title={title} description={description} schema={schema}>
+  <SiteHeader active="tools" />
+
+  <main id="main" class="tools-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span>Tools</span>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Supply calculator</span>
+    </nav>
+
+    <section class="tools-hero" aria-labelledby="calc-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> FREE SOLANA MICRO-TOOL
+      </span>
+      <h1 id="calc-title">
+        Supply &amp; decimals
+        <br /> <span class="heading-accent">calculator.</span>
+      </h1>
+      <p class="tools-lead">
+        Check whether your token supply fits inside Solana’s on-chain
+        <code>u64</code> integer limit before you mint. Runs locally in your
+        browser with exact BigInt arithmetic.
+      </p>
+      <div class="tools-switcher" role="navigation" aria-label="Micro-tools">
+        <a href="/tools/supply-calculator/" aria-current="page">
+          Supply calculator
+        </a>
+        <a href="/tools/metadata-generator/">Metadata JSON generator</a>
+      </div>
+    </section>
+
+    <section class="tool-grid" aria-label="Calculator workspace">
+      <div class="tool-card">
+        <h2>Token parameters</h2>
+        <div class="tool-field">
+          <label for="calc-supply">
+            Human-readable supply
+            <small>whole or decimal</small>
+          </label>
+          <input
+            id="calc-supply"
+            type="text"
+            inputmode="decimal"
+            value="1000000000"
+            autocomplete="off"
+          />
+          <div class="tool-presets" aria-label="Common supplies">
+            <button type="button" data-supply-preset="1000000">1M</button>
+            <button type="button" data-supply-preset="21000000">21M</button>
+            <button type="button" data-supply-preset="100000000">100M</button>
+            <button type="button" data-supply-preset="1000000000">1B</button>
+            <button type="button" data-supply-preset="10000000000">10B</button>
+          </div>
+        </div>
+
+        <div class="tool-field">
+          <label for="calc-decimals">
+            Decimals
+            <small>0 to 9</small>
+          </label>
+          <select id="calc-decimals">
+            <option value="9" selected>9 (Common SPL default)</option>
+            <option value="6">6 (Stablecoin / utility style)</option>
+            <option value="8">8</option>
+            <option value="4">4</option>
+            <option value="2">2</option>
+            <option value="0">0 (Indivisible whole tokens)</option>
+            <option value="1">1</option>
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+          </select>
+        </div>
+
+        <div id="calc-status" class="tool-status" role="status">
+          Fits comfortably inside the Solana u64 supply limit.
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <h2>Exact on-chain values</h2>
+        <dl class="tool-result-list">
+          <div class="tool-result-item">
+            <dt>Raw base units (integer)</dt>
+            <dd id="out-raw">1,000,000,000,000,000,000</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Smallest transferable unit</dt>
+            <dd id="out-unit">0.000000001</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Maximum allowed supply at this decimal</dt>
+            <dd id="out-max">18,446,744,073.709551615</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Capacity used</dt>
+            <dd id="out-pct">5.42%</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="tool-cta-bar">
+      <p>
+        <strong>Ready to configure the full token?</strong> Jump straight into
+        Token Studio with Standard SPL (0.05 SOL) or Token-2022 (0.10 SOL).
+      </p>
+      <a class="button button-dark" id="calc-cta" href="/create-token/">
+        Open Token Studio <Icon name="arrow" size={18} />
+      </a>
+    </div>
+  </main>
+
+  <SiteFooter />
+  <WalletDialog buttonText="Continue calculating" />
+
+  <script>
+    const U64_MAX = 18446744073709551615n;
+    const supplyEl = document.querySelector<HTMLInputElement>('#calc-supply')!;
+    const decimalsEl = document.querySelector<HTMLSelectElement>('#calc-decimals')!;
+    const outRaw = document.querySelector<HTMLElement>('#out-raw')!;
+    const outUnit = document.querySelector<HTMLElement>('#out-unit')!;
+    const outMax = document.querySelector<HTMLElement>('#out-max')!;
+    const outPct = document.querySelector<HTMLElement>('#out-pct')!;
+    const statusEl = document.querySelector<HTMLElement>('#calc-status')!;
+    const ctaEl = document.querySelector<HTMLAnchorElement>('#calc-cta')!;
+
+    const fmtBig = (value: bigint) =>
+      value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const formatMax = (decimals: number) => {
+      if (decimals === 0) return fmtBig(U64_MAX);
+      const scale = 10n ** BigInt(decimals);
+      const whole = U64_MAX / scale;
+      const frac = (U64_MAX % scale).toString().padStart(decimals, '0');
+      return `${fmtBig(whole)}.${frac}`;
+    };
+
+    function update() {
+      const decimals = Number(decimalsEl.value);
+      const rawInput = supplyEl.value.trim().replace(/,/g, '');
+      outMax.textContent = formatMax(decimals);
+      outUnit.textContent =
+        decimals === 0 ? '1' : `0.${'0'.repeat(decimals - 1)}1`;
+
+      if (!/^\d+(\.\d+)?$/.test(rawInput)) {
+        outRaw.textContent = '—';
+        outPct.textContent = '—';
+        statusEl.textContent = 'Enter a positive number using digits and at most one decimal point.';
+        statusEl.classList.add('is-error');
+        return;
+      }
+
+      const [wholePart, fracPart = ''] = rawInput.split('.');
+      if (fracPart.length > decimals) {
+        outRaw.textContent = '—';
+        outPct.textContent = '—';
+        statusEl.textContent = `Too many fractional digits for ${decimals} decimals.`;
+        statusEl.classList.add('is-error');
+        return;
+      }
+
+      const paddedFrac = fracPart.padEnd(decimals, '0');
+      const rawUnits = BigInt(wholePart + paddedFrac);
+      outRaw.textContent = fmtBig(rawUnits);
+
+      const basis = (rawUnits * 10000n) / U64_MAX;
+      const pct = Number(basis) / 100;
+      outPct.textContent =
+        rawUnits > 0n && pct === 0 ? '< 0.01%' : `${pct.toFixed(2)}%`;
+
+      if (rawUnits === 0n) {
+        statusEl.textContent = 'Supply must be greater than zero to mint.';
+        statusEl.classList.add('is-error');
+      } else if (rawUnits > U64_MAX) {
+        statusEl.textContent =
+          'Exceeds the u64 max limit. Reduce the supply or choose fewer decimals.';
+        statusEl.classList.add('is-error');
+      } else {
+        statusEl.textContent =
+          'Valid! Fits inside the Solana u64 on-chain integer limit.';
+        statusEl.classList.remove('is-error');
+        ctaEl.href = `/create-token/?supply=${encodeURIComponent(rawInput)}&decimals=${decimals}`;
+      }
+    }
+
+    supplyEl.addEventListener('input', update);
+    decimalsEl.addEventListener('change', update);
+    document.querySelectorAll<HTMLButtonElement>('[data-supply-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        supplyEl.value = btn.dataset.supplyPreset ?? '';
+        update();
+      });
+    });
+    update();
+  </script>
+</Base>

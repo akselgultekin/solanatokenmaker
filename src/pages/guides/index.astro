@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import { guides } from '../../lib/guides';
+import { TOKEN_PRICING } from '../../lib/pricing';
+import '../../styles/guides.css';
+
+const title = 'Solana Token Guides — Learn Before You Mint | Solana Token Maker';
+const description =
+  'Clear, practical guides to Solana token creation, mint/freeze/update authorities, and choosing between Standard SPL and Token-2022.';
+
+const pageUrl = new URL('/guides/', Astro.site).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Solana Token Guides',
+  url: pageUrl,
+  description,
+  inLanguage: 'en',
+  hasPart: guides.map((guide) => ({
+    '@type': 'Article',
+    headline: guide.title,
+    url: new URL(`/guides/${guide.slug}/`, Astro.site).toString(),
+    description: guide.description,
+  })),
+};
+---
+
+<Base title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <SiteHeader active="guides" />
+
+  <main id="main" class="guides-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Guides</span>
+    </nav>
+
+    <section class="guides-hero" aria-labelledby="guides-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> THE TOKEN NOTEBOOK
+      </span>
+      <h1 id="guides-title">
+        Know the network.
+        <br /> Build with <span class="heading-accent">confidence.</span>
+      </h1>
+      <p class="guides-hero-lead">
+        Plain-language notes on how Solana tokens work, what each authority
+        controls, and when Token-2022 extensions make sense.
+      </p>
+    </section>
+
+    <section class="guides-grid" aria-label="Available guides">
+      {guides.map((guide) => (
+        <a class="guide-card" href={`/guides/${guide.slug}/`}>
+          <div class="guide-card-meta">
+            <span>
+              {guide.index} / {guide.category}
+            </span>
+            <span>{guide.readTime}</span>
+          </div>
+          <h2>{guide.title}</h2>
+          <p>{guide.description}</p>
+          <div class="guide-card-footer">
+            <span>Read guide</span>
+            <Icon name="arrow" size={18} />
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <aside class="guide-pricing-note" aria-label="Service pricing overview">
+      <p>
+        <strong>Ready to preview your token?</strong> Service fees are{' '}
+        {TOKEN_PRICING.spl.serviceFee} SOL ({TOKEN_PRICING.spl.label}) and{' '}
+        {TOKEN_PRICING.token2022.serviceFee} SOL ({TOKEN_PRICING.token2022.label}
+        ), with logo, metadata, links, and authority choices included. Network
+        fees and account balances are separate.
+      </p>
+      <a class="button button-dark" href="/create-token/">
+        Open Token Studio <Icon name="arrow" size={18} />
+      </a>
+    </aside>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue reading" />
+</Base>

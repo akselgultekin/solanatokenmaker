@@ -1,0 +1,213 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/legal.css';
+
+const title = 'Contact | Solana Token Maker';
+const description =
+  'Get in touch with Solana Token Maker for product questions, feedback, or support.';
+const supportEmail = 'support@solanatokenmaker.com';
+---
+
+<Base title={title} description={description}>
+  <SiteHeader active="contact" />
+
+  <main id="main" class="legal-page container">
+    <nav class="legal-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Contact</span>
+    </nav>
+
+    <header class="legal-header">
+      <span class="eyebrow">
+        <span class="status-dot"></span> SUPPORT &amp; FEEDBACK
+      </span>
+      <h1>
+        Get in <span class="heading-accent">touch.</span>
+      </h1>
+      <p class="legal-lead">
+        Questions about token settings, pricing, or the roadmap? Reach out via
+        email or draft a message below.
+      </p>
+    </header>
+
+    <div class="contact-layout">
+      <aside class="contact-card" aria-label="Direct email contact">
+        <h2>Direct email</h2>
+        <p>For support requests, bug reports, or partnership inquiries:</p>
+        <div class="contact-email-box">
+          <span class="contact-email-label">SUPPORT EMAIL</span>
+          <a class="contact-email-link" href={`mailto:${supportEmail}`}>
+            {supportEmail}
+          </a>
+          <button
+            type="button"
+            class="contact-copy-btn"
+            data-copy-email={supportEmail}
+          >
+            <Icon name="check" size={16} /> <span>Copy address</span>
+          </button>
+        </div>
+        <div class="contact-notes">
+          <p>
+            <strong>Never send private keys.</strong> We will never ask for your
+            wallet seed phrase, recovery phrase, or private key.
+          </p>
+          <p>
+            If you are writing about a specific token, include the mint address
+            and whether you used Devnet or Mainnet so we can help faster.
+          </p>
+        </div>
+      </aside>
+
+      <section class="contact-form-card" aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">Send a message</h2>
+        <p>
+          Send us a note below and our team will review it in the support inbox.
+        </p>
+
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="contact-field-grid">
+            <div class="contact-field">
+              <label for="contact-name">Your name</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                maxlength="80"
+                placeholder="Jane Doe"
+                autocomplete="name"
+                required
+              />
+            </div>
+            <div class="contact-field">
+              <label for="contact-email">Email address</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                maxlength="120"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="contact-field">
+            <label for="contact-topic">Topic</label>
+            <select id="contact-topic" name="topic">
+              <option value="general">General question</option>
+              <option value="token-settings">Token settings &amp; extensions</option>
+              <option value="pricing">Pricing &amp; fees</option>
+              <option value="bug">Bug report or feedback</option>
+            </select>
+          </div>
+
+          <div class="contact-field">
+            <label for="contact-message">Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              maxlength="2000"
+              placeholder="How can we help?"
+              required
+            ></textarea>
+          </div>
+
+          <div
+            id="contact-status"
+            class="contact-status"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div>
+            <button type="submit" class="button button-dark">
+              Send message <Icon name="arrow" size={18} />
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue browsing" />
+
+  <script>
+    const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    copyBtn?.addEventListener('click', async () => {
+      const email = copyBtn.dataset.copyEmail || '';
+      const label = copyBtn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = 'Copied';
+        setTimeout(() => {
+          if (label) label.textContent = 'Copy address';
+        }, 2000);
+      } catch {
+        if (label) label.textContent = 'Select email to copy';
+      }
+    });
+
+    const form = document.querySelector<HTMLFormElement>('#contact-form');
+    const status = document.querySelector<HTMLElement>('#contact-status');
+    const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!status) return;
+      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      const topic = (form.elements.namedItem('topic') as HTMLSelectElement).value;
+      const message = (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim();
+      status.classList.remove('is-error');
+      if (!name) {
+        status.textContent = 'Please enter your name.';
+        status.classList.add('is-error');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = 'Please enter a valid email address.';
+        status.classList.add('is-error');
+        return;
+      }
+      if (message.length < 10) {
+        status.textContent = 'Please enter a short message (at least 10 characters).';
+        status.classList.add('is-error');
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      status.textContent = 'Sending your message...';
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, topic, message }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && data.ok) {
+          status.textContent = 'Message sent! Our team will review it in the inbox.';
+          form.reset();
+        } else {
+          status.textContent =
+            data.error ||
+            'Could not submit right now. Please email support@solanatokenmaker.com directly.';
+          status.classList.add('is-error');
+        }
+      } catch {
+        status.textContent =
+          'Could not reach the message service right now. Please email support@solanatokenmaker.com directly.';
+        status.classList.add('is-error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+  </script>
+</Base>

@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import { extensionGroups, extensions } from '../lib/creator';
+import { TOKEN_PRICING } from '../lib/pricing';
+import '../styles/features.css';
+
+const title = 'Token-2022 Features & Extensions Reference | Solana Token Maker';
+const description = `Explore all ${extensions.length} Token-2022 configuration options across transfer rules, issuer controls, balance display, groups, recipient accounts, and confidential balances.`;
+
+const siteUrl = new URL('/', Astro.site).toString();
+const pageUrl = new URL('/features/', Astro.site).toString();
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Token-2022 Features & Extensions',
+    url: pageUrl,
+    description,
+    inLanguage: 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: siteUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Features',
+        item: pageUrl,
+      },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <SiteHeader active="features" />
+
+  <main id="main" class="features-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Features</span>
+    </nav>
+
+    <section class="features-hero" aria-labelledby="features-page-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> TOKEN-2022 EXTENSION REFERENCE
+      </span>
+      <h1 id="features-page-title">
+        {extensions.length} advanced options,
+        <br /> <span class="heading-accent">clearly explained.</span>
+      </h1>
+      <p class="features-lead">
+        Most tokens only need Standard SPL. When you do need Token-2022, here is
+        every extension group our studio previews—along with whether each option
+        applies to the mint or only the initial recipient account.
+      </p>
+      <nav class="features-jump" aria-label="Extension categories">
+        {extensionGroups.map((group) => (
+          <a href={`#${group.id}`}>
+            {group.title} <span>{group.items.length}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    {extensionGroups.map((group) => (
+      <section
+        class="features-group"
+        id={group.id}
+        aria-labelledby={`group-${group.id}`}
+      >
+        <div class="features-group-header">
+          <span class="features-group-icon">
+            <Icon name={group.icon} size={23} />
+          </span>
+          <div>
+            <h2 id={`group-${group.id}`}>{group.title}</h2>
+            <p>{group.subtitle}</p>
+          </div>
+          <span class="features-group-count">
+            {group.items.length} {group.items.length === 1 ? 'option' : 'options'}
+          </span>
+        </div>
+
+        {group.id === 'accounts' && (
+          <p class="features-account-note">
+            <Icon name="info" size={18} />
+            <span>
+              These options affect the initial recipient token account only, not
+              every future holder. Token-2022 associated token accounts include
+              immutable ownership automatically.
+            </span>
+          </p>
+        )}
+
+        <div class="extension-ref-grid">
+          {group.items.map((item) => (
+            <article class="extension-ref-card">
+              <div class="extension-ref-top">
+                <h3>{item.name}</h3>
+                <span
+                  class:list={[
+                    'ref-scope',
+                    { account: item.scope === 'Recipient account' },
+                  ]}
+                >
+                  {item.scope}
+                </span>
+              </div>
+              <p class="extension-ref-summary">{item.summary}</p>
+              <p class="extension-ref-consequence">{item.consequence}</p>
+              <div class="extension-ref-footer">
+                <a
+                  href={`https://solana.com/developers/docs/tokens/extensions/${item.source}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Solana documentation <Icon name="diagonal" size={14} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="features-cta" aria-labelledby="features-cta-title">
+      <div>
+        <h2 id="features-cta-title">Flat pricing, no per-checkbox fees.</h2>
+        <p>
+          {TOKEN_PRICING.spl.label} is {TOKEN_PRICING.spl.serviceFee} SOL and{' '}
+          {TOKEN_PRICING.token2022.label} is {TOKEN_PRICING.token2022.serviceFee}{' '}
+          SOL. Network transaction fees and required account storage balances are
+          separate and not estimated in this frontend preview.
+        </p>
+      </div>
+      <div class="features-cta-actions">
+        <a class="text-link" href="/pricing/">
+          View pricing <Icon name="arrow" size={16} />
+        </a>
+        <a class="button button-dark" href="/create-token/">
+          Open Token Studio <Icon name="arrow" size={18} />
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue browsing" />
+</Base>

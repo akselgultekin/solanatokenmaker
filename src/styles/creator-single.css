@@ -1,0 +1,779 @@
+/* The studio is one continuous form. Only optional details and final review open. */
+.creator-heading {
+  margin-top: 30px;
+}
+.creator-heading h1 {
+  font-size: 49px;
+}
+.creator-heading > div > p:last-child {
+  max-width: 650px;
+  font-size: 17px;
+}
+.creator-preview-note {
+  margin-top: 22px;
+  padding-block: 13px;
+}
+.creator-workspace {
+  margin-top: 25px;
+}
+.creator-card-heading {
+  padding-bottom: 22px;
+  margin-bottom: 23px;
+}
+.program-fieldset {
+  margin-bottom: 25px;
+}
+.program-choice {
+  padding: 15px 17px;
+}
+.program-choice > span:nth-child(2) {
+  font-size: 15px;
+  line-height: 1.65;
+  margin-top: 8px;
+}
+.program-choice small {
+  display: none;
+}
+.compact-settings {
+  padding: 0;
+}
+.compact-settings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 17px;
+  padding: 21px 27px;
+  list-style: none;
+  cursor: pointer;
+}
+.compact-settings > summary::-webkit-details-marker {
+  display: none;
+}
+.compact-settings > summary > span {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.compact-settings > summary > span > svg {
+  color: #bc8ee1;
+}
+.compact-settings strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.compact-settings small {
+  display: block;
+  color: #aa96b6;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+.compact-settings-content {
+  border-top: 1px solid #33253e;
+  padding: 24px 27px;
+}
+.compact-settings-content > .creator-field + div {
+  margin-top: 20px;
+}
+.compact-settings-content > .field-help {
+  margin-top: 17px;
+}
+.network-preference {
+  margin-top: 23px;
+  border-top: 1px solid #35263e;
+  padding-top: 23px;
+}
+.logo-upload-section {
+  margin-bottom: 0;
+}
+.logo-dropzone {
+  padding: 20px;
+  gap: 17px;
+}
+.logo-placeholder,
+.logo-dropzone > img {
+  width: 61px;
+  height: 61px;
+  border-radius: 10px;
+}
+.creator-disclosure {
+  margin-top: 22px;
+}
+.creator-disclosure > summary {
+  min-height: 50px;
+  padding-top: 18px;
+}
+.compact-authority {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 13px 22px;
+  align-items: center;
+  padding-top: 22px;
+  margin-top: 22px;
+}
+.compact-authority .authority-option-heading {
+  display: block;
+}
+.compact-authority h3 {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.compact-authority .authority-state {
+  display: inline-block;
+  margin-top: 8px;
+}
+.compact-authority > .creator-field {
+  margin-top: 0;
+}
+.compact-authority > .creator-field select {
+  margin-top: 0;
+  font-size: 16px;
+}
+.compact-authority > .authority-address,
+.compact-authority > .authority-explanation {
+  grid-column: 1/-1;
+}
+.compact-authority > .authority-explanation {
+  margin-top: 0;
+}
+.compact-authority > .authority-address label {
+  font-size: 15px;
+}
+.single-form-footer {
+  align-items: center;
+  padding-block: 7px 10px;
+}
+.single-form-footer > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  color: #a995b6;
+  line-height: 1.8;
+  max-width: 275px;
+}
+.single-form-footer > p > svg {
+  margin-top: 4px;
+}
+.single-form-footer > .button {
+  font-size: 16px;
+  padding-inline: 18px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.token-summary {
+  padding: 22px;
+}
+.summary-identity {
+  padding: 22px 0 0;
+}
+.summary-logo {
+  width: 60px;
+  height: 60px;
+  font-size: 33px;
+  margin-bottom: 15px;
+  border-radius: 13px;
+}
+.summary-identity h2 {
+  font-size: 25px;
+}
+.summary-identity > p {
+  margin-top: 10px;
+  -webkit-line-clamp: 2;
+}
+.token-summary > .button {
+  margin-top: 20px;
+}
+.summary-footer {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.summary-properties > div {
+  padding-block: 9px;
+}
+.summary-extensions {
+  padding-top: 0;
+  margin-top: 15px;
+}
+.summary-extensions > summary,
+.summary-cost > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+}
+.summary-extensions > summary::-webkit-details-marker,
+.summary-cost > summary::-webkit-details-marker {
+  display: none;
+}
+.summary-extensions > summary > span:nth-child(2) {
+  margin-left: auto;
+  font-size: 14px;
+  color: #b996ce;
+}
+.summary-extensions ul {
+  margin-top: 7px;
+  max-height: 170px;
+  overflow: auto;
+  padding-bottom: 5px;
+}
+.summary-cost {
+  margin-top: 9px;
+  padding-top: 8px;
+}
+.summary-cost > summary > svg:last-child {
+  margin-left: auto;
+}
+.summary-cost h3 {
+  font-size: 15px;
+  font-weight: 400;
+  color: #cbb5d9;
+}
+.summary-cost dl {
+  margin-top: 8px;
+}
+.summary-cost > p {
+  margin-bottom: 3px;
+}
+.creator-sidebar {
+  max-height: calc(100dvh - 44px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #51355f transparent;
+}
+.review-dialog {
+  width: min(900px, calc(100% - 40px));
+  padding: 0;
+  max-height: calc(100dvh - 48px);
+  border-color: #694283;
+}
+.review-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+body:has(.review-dialog[open]) {
+  overflow: hidden;
+}
+.review-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 25px;
+  border-bottom: 1px solid #3d284b;
+  background: #17101e;
+  flex-shrink: 0;
+}
+.review-dialog-header .micro-label {
+  color: #c8a7e0;
+  font-family: var(--body);
+  font-size: 14px;
+}
+.review-dialog-content {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #654474 transparent;
+}
+.review-dialog .review-card {
+  border: 0;
+  border-radius: 0;
+  padding: 28px;
+  margin: 0;
+  background: transparent;
+}
+.review-dialog .creator-card-heading h2 {
+  font-size: 32px;
+  margin-top: 0;
+}
+.review-dialog .creator-card-heading {
+  margin-bottom: 20px;
+}
+.review-dialog .creator-card-heading p {
+  font-size: 16px;
+}
+.review-dialog .review-preview-label {
+  padding-bottom: 16px;
+}
+.review-dialog .review-block {
+  padding-block: 18px;
+}
+.review-dialog .review-block-heading h3 {
+  font-size: 21px;
+}
+.review-dialog .review-block-heading button {
+  min-height: 44px;
+}
+.review-dialog .review-block-heading {
+  margin-bottom: 8px;
+}
+.review-dialog .review-considerations h3 {
+  font-size: 20px;
+}
+.review-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 13px;
+  padding: 18px 25px;
+  border-top: 1px solid #3f2a4a;
+  background: #17101e;
+  flex-shrink: 0;
+}
+.review-dialog-footer .button,
+.review-dialog-footer .creator-secondary {
+  min-height: 51px;
+  font-size: 16px;
+}
+.review-status {
+  color: #b0e7c8;
+  font-size: 14px;
+  line-height: 1.7;
+  background: #14241b;
+}
+.review-status:not(:empty) {
+  border-top: 1px solid #2e4a39;
+  padding: 12px 25px;
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .single-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+  }
+  .single-form-footer > p {
+    max-width: none;
+  }
+  .single-form-footer > .button {
+    margin-left: 0;
+    width: 100%;
+    font-size: 17px;
+  }
+  .compact-authority {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .compact-authority .authority-option-heading {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+  .compact-authority .authority-state {
+    margin-top: 0;
+  }
+  .creator-heading h1 {
+    font-size: 45px;
+  }
+}
+@media (max-width: 900px) {
+  .creator-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+  .token-summary {
+    display: block;
+    padding: 25px;
+  }
+  .summary-properties {
+    margin-top: 0;
+  }
+  .summary-heading {
+    flex-wrap: nowrap;
+  }
+  .summary-logo {
+    width: 65px;
+    height: 65px;
+  }
+  .summary-identity h2 {
+    font-size: 28px;
+  }
+  .token-summary > .button {
+    margin-top: 20px;
+  }
+  .summary-footer {
+    margin-bottom: 20px;
+  }
+  .summary-cost {
+    margin-top: 10px;
+  }
+  .single-form-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+  .single-form-footer > .button {
+    width: auto;
+    margin-left: auto;
+  }
+  .single-form-footer > p {
+    max-width: 280px;
+  }
+  .creator-heading h1 {
+    font-size: 45px;
+  }
+  .compact-authority {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 22px;
+  }
+  .compact-authority .authority-option-heading {
+    display: block;
+  }
+  .compact-authority .authority-state {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 540px) {
+  .creator-heading {
+    gap: 18px;
+    margin-top: 25px;
+  }
+  .creator-heading h1 {
+    font-size: 38px;
+  }
+  .creator-heading > div > p:last-child {
+    font-size: 17px;
+  }
+  .creator-preview-note {
+    margin-top: 20px;
+  }
+  .creator-workspace {
+    margin-top: 22px;
+  }
+  .compact-settings {
+    padding: 0;
+  }
+  .compact-settings > summary {
+    padding: 21px 20px;
+  }
+  .compact-settings strong {
+    font-size: 20px;
+  }
+  .compact-settings-content {
+    padding: 22px 20px;
+  }
+  .logo-dropzone {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+  }
+  .logo-placeholder,
+  .logo-dropzone > img {
+    width: 50px;
+    height: 50px;
+    border-radius: 9px;
+  }
+  .logo-dropzone strong {
+    font-size: 17px;
+  }
+  .logo-dropzone .field-help {
+    font-size: 14px;
+  }
+  .logo-dropzone br {
+    display: none;
+  }
+  .compact-authority {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .compact-authority .authority-option-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+  }
+  .compact-authority h3 {
+    font-size: 21px;
+  }
+  .compact-authority .authority-state {
+    margin-top: 0;
+  }
+  .compact-authority .authority-option-heading .authority-state {
+    max-width: 125px;
+  }
+  .compact-authority > .creator-field select {
+    font-size: 17px;
+  }
+  .single-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .single-form-footer > p {
+    max-width: none;
+  }
+  .single-form-footer > .button {
+    width: 100%;
+    margin-left: 0;
+    font-size: 17px;
+  }
+  .review-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 30px);
+  }
+  .review-dialog-header {
+    padding: 13px 17px;
+    gap: 10px;
+  }
+  .review-dialog .review-card {
+    padding: 23px 20px;
+  }
+  .review-dialog .creator-card-heading h2 {
+    font-size: 27px;
+    line-height: 1.25;
+  }
+  .review-dialog .creator-card-icon {
+    display: none;
+  }
+  .review-dialog .review-preview-label {
+    font-size: 14px;
+  }
+  .review-dialog-footer {
+    padding: 15px 17px;
+    gap: 10px;
+  }
+  .review-dialog-footer .button {
+    flex: 1;
+    padding: 14px 16px;
+    gap: 13px;
+  }
+  .review-dialog-footer .creator-secondary {
+    padding: 13px;
+  }
+  .review-status:not(:empty) {
+    padding: 12px 19px;
+  }
+}
+@media (max-width: 380px) {
+  .creator-heading h1 {
+    font-size: 35px;
+  }
+  .compact-settings-content {
+    padding-inline: 17px;
+  }
+  .compact-settings > summary {
+    padding-inline: 17px;
+  }
+  .logo-dropzone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .compact-authority .authority-option-heading .authority-state {
+    max-width: 105px;
+  }
+  .review-dialog-footer {
+    flex-direction: column;
+  }
+  .review-dialog-footer > button {
+    width: 100%;
+  }
+  .review-dialog-footer .creator-secondary {
+    order: 2;
+  }
+}
+
+/* Pricing badge on standard cards and preview total row */
+.program-price {
+  display: inline-block;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #2d2236;
+  font-size: 14px;
+  color: #cbb5dc;
+  line-height: 1.5;
+}
+.program-price strong {
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  margin-right: 4px;
+}
+.program-option input:checked + .program-choice .program-price {
+  border-top-color: #492f63;
+  color: #e4d4f2;
+}
+.summary-cost-total {
+  border-top: 1px solid #3c2b47;
+  padding-top: 10px;
+  margin-top: 12px;
+}
+.summary-cost-total dt {
+  color: #d7c3e4;
+  font-weight: 500;
+}
+.summary-cost-total dd {
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.review-pricing dl > div:last-child dd {
+  color: var(--green);
+  font-family: var(--mono);
+}
+
+/* Reusable disclosure cues (Show/Hide + chevron) */
+.disclosure-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: #c6a1e6;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+}
+.disclosure-label {
+  letter-spacing: 0.1px;
+  transition: color 0.2s;
+}
+.disclosure-label-hide {
+  display: none;
+}
+.disclosure-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #49335c;
+  border-radius: 6px;
+  background: #1d1427;
+  color: #cca6ea;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.disclosure-chevron svg {
+  transition: transform 0.2s;
+}
+.disclosure-cue-compact .disclosure-chevron {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+}
+.disclosure-cue-compact .disclosure-chevron svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Only rotate direct-child summary cues so nested details stay independent */
+details[open] > summary .disclosure-label-show {
+  display: none;
+}
+details[open] > summary .disclosure-label-hide {
+  display: inline;
+}
+details[open] > summary .disclosure-chevron {
+  border-color: #6b478b;
+  background: #281938;
+  color: #e6d0fa;
+}
+details[open] > summary .disclosure-chevron svg {
+  transform: rotate(180deg);
+}
+
+/* Hover and keyboard focus affordances on all disclosure summaries */
+.compact-settings > summary,
+.advanced-settings > summary,
+.extension-group > summary,
+.creator-disclosure > summary,
+.summary-extensions > summary,
+.summary-cost > summary,
+.setting-explanation > summary {
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.compact-settings > summary {
+  border-radius: 8px;
+}
+.compact-settings[open] > summary {
+  border-radius: 8px 8px 0 0;
+}
+.advanced-settings > summary {
+  border-radius: 8px;
+}
+.advanced-settings[open] > summary {
+  border-radius: 8px 8px 0 0;
+}
+.extension-group > summary {
+  border-radius: 6px;
+}
+.extension-group[open] > summary {
+  border-radius: 6px 6px 0 0;
+}
+.creator-disclosure > summary {
+  padding: 14px 12px;
+  margin-inline: -12px;
+  border-radius: 6px;
+  min-height: 52px;
+}
+.summary-extensions > summary,
+.summary-cost > summary {
+  padding: 8px 10px;
+  margin-inline: -10px;
+  border-radius: 6px;
+}
+.summary-extensions > summary .disclosure-cue,
+.summary-cost > summary .disclosure-cue {
+  margin-left: 2px;
+}
+.summary-cost > summary .disclosure-cue {
+  margin-left: auto;
+}
+.setting-explanation > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  margin-inline: -8px;
+  border-radius: 5px;
+  min-height: 36px;
+}
+.compact-settings > summary:hover,
+.advanced-settings > summary:hover,
+.extension-group > summary:hover,
+.creator-disclosure > summary:hover,
+.summary-extensions > summary:hover,
+.summary-cost > summary:hover,
+.setting-explanation > summary:hover {
+  background: #1d1428;
+}
+.compact-settings > summary:hover .disclosure-chevron,
+.advanced-settings > summary:hover .disclosure-chevron,
+.extension-group > summary:hover .disclosure-chevron,
+.creator-disclosure > summary:hover .disclosure-chevron,
+.summary-extensions > summary:hover .disclosure-chevron,
+.summary-cost > summary:hover .disclosure-chevron,
+.setting-explanation > summary:hover .disclosure-chevron,
+summary:focus-visible .disclosure-chevron {
+  background: #322044;
+  border-color: #9e68d4;
+  color: #f3e8ff;
+}
+summary:hover .disclosure-label,
+summary:focus-visible .disclosure-label {
+  color: #f0e1ff;
+}
+@media (max-width: 540px) {
+  .disclosure-label {
+    font-size: 14px;
+  }
+  .disclosure-chevron {
+    width: 30px;
+    height: 30px;
+  }
+  .creator-disclosure > summary {
+    padding-inline: 8px;
+    margin-inline: -8px;
+  }
+}

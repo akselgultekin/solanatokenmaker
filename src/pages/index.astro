@@ -1,0 +1,713 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import { TOKEN_PRICING } from '../lib/pricing';
+import { guides } from '../lib/guides';
+const features = [
+  {
+    icon: 'sliders',
+    title: 'Define your token.',
+    text: 'A name, a symbol, a supply. Set the foundations and see your token take shape.',
+    tags: ['Name & symbol', 'Supply & decimals', 'Logo & metadata'],
+    href: '/create-token/',
+    linkLabel: 'Open token creator',
+  },
+  {
+    icon: 'shield',
+    title: 'Own the permissions.',
+    text: 'Decide who can mint, freeze, or update. Understand every permission before you commit.',
+    tags: ['Mint authority', 'Freeze authority', 'Update authority'],
+    href: '/guides/solana-token-authorities/',
+    linkLabel: 'Read authorities guide',
+  },
+  {
+    icon: 'layers',
+    title: 'Build with extensions.',
+    text: 'Explore Token-2022 extensions for more specific needs, with compatibility explained.',
+    tags: ['Transfer fees', 'Token extensions', 'Advanced controls'],
+    href: '/features/',
+    linkLabel: 'View all 20 options',
+  },
+];
+const faqs = [
+  [
+    'What is a Solana token?',
+    'A Solana token is a digital asset managed by a token program on the Solana blockchain. Its mint account records settings such as supply, decimals, and authorities. Tokens can support communities, applications, rewards, and other use cases.',
+  ],
+  [
+    'Do I need to write a smart contract?',
+    'For a standard SPL token, no. Solana already has token programs that handle minting, balances, and transfers. A token creator builds transactions that use those existing programs. Custom behavior beyond supported extensions may require a separate program.',
+  ],
+  [
+    'How much does it cost to create a token?',
+    `Our service fee is ${TOKEN_PRICING.spl.serviceFee} SOL for Standard SPL and ${TOKEN_PRICING.token2022.serviceFee} SOL for Token-2022. Logo/metadata setup, links, and authority choices are included in the relevant package—there are no per-checkbox fees. Network transaction fees and required account storage balances are separate and are not estimated in this frontend preview. Nothing is charged right now.`,
+  ],
+  [
+    'What does revoking mint authority mean?',
+    'Revoking mint authority removes the ability to create more units of that token. For the standard token program, this action is irreversible. Review your supply carefully before removing this authority.',
+  ],
+  [
+    'Will my token appear in every wallet and exchange?',
+    'Creating a token does not guarantee a logo, verified status, pricing data, exchange listing, or trading liquidity. Each wallet, explorer, and exchange has its own indexing, display, and listing rules.',
+  ],
+  [
+    'Can I create a token on this site right now?',
+    'This is a local frontend preview. You can explore settings and review a sample configuration. Wallet connection, file uploads, fee calculation, and blockchain transactions will be integrated in the next development phase.',
+  ],
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([name, text]) => ({
+    '@type': 'Question',
+    name,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text,
+    },
+  })),
+};
+---
+
+<Base schema={faqSchema}>
+  <SiteHeader active="home" />
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <img src="/brand/solana-mark.svg" alt="" width="22" height="19" />
+          SOLANA TOKEN CREATOR
+        </div>
+        <h1 id="hero-title">
+          Create your
+          <br /> <span class="solana-name">Solana token.</span>
+        </h1>
+        <p class="hero-description">
+          Set your token’s name, supply, and permissions in one clear workspace.
+          Built for creators, communities, and the Solana ecosystem. No code
+          required.
+        </p>
+        <div class="hero-buttons">
+          <a class="button button-dark" data-start href="/create-token/">
+            Configure your token <Icon name="arrow" size={20} />
+          </a>
+          <a class="text-link" href="#features">
+            Explore the features <Icon name="diagonal" size={18} />
+          </a>
+        </div>
+        <div class="hero-assurances">
+          <span>
+            <Icon name="check" size={16} /> Your keys. Your control.
+          </span>
+          <span>
+            <Icon name="check" size={16} /> Clear settings. No guesswork.
+          </span>
+        </div>
+        <div class="hero-standard">
+          <span class="status-dot"></span>
+          <span>EXPLORE SPL & TOKEN-2022</span>
+        </div>
+      </div>
+
+      <div class="studio-wrap">
+        <div class="studio" id="studio">
+          <div class="studio-top">
+            <span>
+              <Icon name="sliders" size={19} /> Token configuration
+            </span>
+            <span class="preview-label">
+              <span></span> PREVIEW
+            </span>
+          </div>
+          <div class="studio-program-switch" role="group" aria-label="Token standard preview">
+            <button type="button" data-program-choice="spl" aria-pressed="true">
+              Standard SPL <span>{TOKEN_PRICING.spl.serviceFee} SOL</span>
+            </button>
+            <button type="button" data-program-choice="token-2022" aria-pressed="false">
+              Token-2022 <span>{TOKEN_PRICING.token2022.serviceFee} SOL</span>
+            </button>
+          </div>
+          <div class="token-identity">
+            <div class="token-monogram" aria-hidden="true">
+              <b data-identity-initial>N</b>
+              <span></span>
+            </div>
+            <div>
+              <span class="micro-label">YOUR TOKEN / LIVE PREVIEW</span>
+              <h2 data-identity-name>Nova Token</h2>
+              <span class="identity-ticker" data-identity-symbol>
+                NOVA
+              </span>
+            </div>
+            <span class="identity-standard" data-program-badge>SPL</span>
+          </div>
+          <div class="studio-form">
+            <div class="studio-form-title">
+              <span>The essentials</span>
+              <span>EDIT TO PREVIEW</span>
+            </div>
+            <div class="field-row">
+              <label for="token-name">
+                Token name
+                <input
+                  id="token-name"
+                  name="name"
+                  value="Nova Token"
+                  maxlength="32"
+                  autocomplete="off"
+                />
+              </label>
+              <label for="token-symbol">
+                Symbol
+                <input
+                  id="token-symbol"
+                  name="symbol"
+                  value="NOVA"
+                  maxlength="10"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
+            </div>
+            <div class="field-row supply-row">
+              <label for="token-supply">
+                Total supply
+                <div class="input-with-unit">
+                  <input
+                    id="token-supply"
+                    name="supply"
+                    value="1000000000"
+                    inputmode="numeric"
+                    pattern="[0-9]+"
+                    maxlength="19"
+                  />
+                  <span data-symbol>NOVA</span>
+                </div>
+              </label>
+              <label for="token-decimals">
+                Decimals
+                <select id="token-decimals" name="decimals">
+                  <option value="9">9</option>
+                  <option value="6">6</option>
+                  <option value="0">0</option>
+                </select>
+              </label>
+            </div>
+            <div class="studio-footer">
+              <span>
+                <Icon name="lock" size={15} /> <span data-program-fee>Service fee: {TOKEN_PRICING.spl.serviceFee} SOL</span>
+              </span>
+              <a
+                class="studio-next"
+                aria-label="Preview token settings"
+                data-start
+                href="/create-token/"
+              >
+                <Icon name="arrow" size={20} />
+              </a>
+            </div>
+          </div>
+        </div>
+        <p class="studio-caption">
+          <Icon name="info" size={15} /> Interactive preview. No transaction is
+          submitted.
+        </p>
+      </div>
+    </section>
+
+    <section class="foundation container" aria-label="Platform principles">
+      <div class="network-lockup">
+        <span class="micro-label">THE NETWORK</span>
+        <div>
+          <img src="/brand/solana-mark.svg" alt="" width="25" height="20" />
+          <span>Solana ecosystem</span>
+        </div>
+      </div>
+      <div class="foundation-item">
+        <Icon name="wallet" />
+        <div>
+          Self-custody by design<small>You hold the keys.</small>
+        </div>
+      </div>
+      <div class="foundation-item">
+        <Icon name="code" />
+        <div>
+          Standard token programs<small>A familiar foundation.</small>
+        </div>
+      </div>
+      <div class="foundation-item">
+        <Icon name="globe" />
+        <div>
+          Built for your next idea<small>From communities to products.</small>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="features section container"
+      id="features"
+      aria-labelledby="features-title"
+    >
+      <div class="section-topline">
+        <span class="eyebrow">01 / TOKEN TOOLKIT</span>
+        <span class="section-aside">BUILT AROUND THE WAY SOLANA WORKS</span>
+      </div>
+      <div class="section-heading">
+        <h2 id="features-title">
+          Everything that makes
+          <br /> a token <span class="heading-accent">yours.</span>
+        </h2>
+        <p>
+          From the first unit to the final authority. Understand what you’re
+          building, one setting at a time.
+        </p>
+      </div>
+      <div class="feature-grid">
+        {features.map((feature, index) => (
+          <article class="feature-card">
+            <div class="feature-card-top">
+              <span class:list={['feature-icon', `feature-icon-${index}`]}>
+                <Icon name={feature.icon} size={23} />
+              </span>
+              <span class="feature-number">0{index + 1}</span>
+            </div>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+            <div class="feature-tags">
+              {feature.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+            <a class="feature-card-link" href={feature.href}>
+              {feature.linkLabel} <Icon name="arrow" size={16} />
+            </a>
+          </article>
+        ))}
+      </div>
+      <div class="settings-explorer">
+        <div class="explorer-intro">
+          <span class="micro-label">A CLOSER LOOK</span>
+          <h3>
+            Every setting,
+            <br /> with a reason.
+          </h3>
+          <p>
+            Know what you’re choosing.
+            <br /> And what it means for your token.
+          </p>
+          <div
+            role="tablist"
+            aria-label="Token settings categories"
+            class="feature-tabs"
+          >
+            <button
+              id="tab-basics"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-basics"
+              tabindex="0"
+              data-tab="basics"
+            >
+              Token basics <Icon name="arrow" size={17} />
+            </button>
+            <button
+              id="tab-authorities"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-authorities"
+              tabindex="-1"
+              data-tab="authorities"
+            >
+              Authorities <Icon name="arrow" size={17} />
+            </button>
+            <button
+              id="tab-extensions"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-extensions"
+              tabindex="-1"
+              data-tab="extensions"
+            >
+              Token-2022 <span class="tiny-tag">ADVANCED</span>
+              <Icon name="arrow" size={17} />
+            </button>
+          </div>
+        </div>
+        <div
+          class="explorer-panel"
+          id="panel-basics"
+          role="tabpanel"
+          aria-labelledby="tab-basics"
+          tabindex="0"
+        >
+          <div class="panel-heading">
+            <Icon name="sliders" size={18} />
+            <span>THE FOUNDATION OF YOUR TOKEN</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Name & symbol</h4>
+              <p>Give your token a recognizable identity.</p>
+            </div>
+            <span class="setting-value">
+              Nova Token <span>NOVA</span>
+            </span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Total supply</h4>
+              <p>The number of tokens you initially mint.</p>
+            </div>
+            <span class="setting-value" data-supply>
+              1,000,000,000
+            </span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Decimals</h4>
+              <p>How small a fraction of a token can be.</p>
+            </div>
+            <span class="setting-value" data-decimals>
+              9 decimals
+            </span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Logo & metadata</h4>
+              <p>Your image, description, and project links.</p>
+            </div>
+            <span class="setting-chip">Your identity</span>
+          </div>
+          <div class="panel-footnote">
+            <Icon name="info" size={15} /> Edit the studio above to explore the
+            basics.
+          </div>
+        </div>
+        <div
+          class="explorer-panel"
+          id="panel-authorities"
+          role="tabpanel"
+          aria-labelledby="tab-authorities"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-heading">
+            <Icon name="shield" size={18} />
+            <span>CHOOSE WHO HAS CONTROL</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Mint authority</h4>
+              <p>The permission to create additional tokens.</p>
+            </div>
+            <span class="setting-chip">Configurable</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Freeze authority</h4>
+              <p>The permission to freeze token accounts.</p>
+            </div>
+            <span class="setting-chip">Configurable</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Update authority</h4>
+              <p>Control over changes to on-chain metadata.</p>
+            </div>
+            <span class="setting-chip">Configurable</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Irreversible choices</h4>
+              <p>Revoked authorities cannot simply be restored.</p>
+            </div>
+            <Icon name="lock" size={19} />
+          </div>
+          <div class="panel-footnote">
+            <Icon name="info" size={15} /> Authority changes will require wallet
+            approval.
+          </div>
+        </div>
+        <div
+          class="explorer-panel"
+          id="panel-extensions"
+          role="tabpanel"
+          aria-labelledby="tab-extensions"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-heading">
+            <Icon name="layers" size={18} />
+            <span>EXPLORE TOKEN-2022 EXTENSIONS</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Transfer fees</h4>
+              <p>Configure a fee on supported token transfers.</p>
+            </div>
+            <span class="setting-chip">Planned</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Non-transferable tokens</h4>
+              <p>Issue tokens that cannot move between holders.</p>
+            </div>
+            <span class="setting-chip">Planned</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Default account state</h4>
+              <p>Choose the initial state of new token accounts.</p>
+            </div>
+            <span class="setting-chip">Planned</span>
+          </div>
+          <div class="setting-item">
+            <div>
+              <h4>Metadata extensions</h4>
+              <p>Explore metadata stored with Token-2022.</p>
+            </div>
+            <span class="setting-chip">Planned</span>
+          </div>
+          <div class="panel-footnote">
+            <Icon name="info" size={15} /> Extension combinations and wallet
+            support vary.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="container section">
+        <div class="section-topline">
+          <span class="eyebrow">02 / FROM IDEA TO TOKEN</span>
+          <span class="section-aside">LESS FRICTION. MORE CREATING.</span>
+        </div>
+        <div class="section-heading">
+          <h2>
+            From configuration
+            <br /> to <span class="heading-accent">creation.</span>
+          </h2>
+          <p>
+            You bring the idea.
+            <br /> We make the next steps easier to understand.
+          </p>
+        </div>
+        <div class="steps">
+          <article>
+            <div class="step-number">
+              01<span></span>
+            </div>
+            <h3>Give it an identity.</h3>
+            <p>
+              Choose a name, symbol, and supply. Add a logo that feels like your
+              project.
+            </p>
+            <span class="step-label">MAKE IT RECOGNIZABLE</span>
+          </article>
+          <article>
+            <div class="step-number">
+              02<span></span>
+            </div>
+            <h3>Make the rules clear.</h3>
+            <p>
+              Pick your permissions and extensions. Review what each choice
+              allows.
+            </p>
+            <span class="step-label">MAKE IT INTENTIONAL</span>
+          </article>
+          <article>
+            <div class="step-number">
+              03
+              <Icon name="check" size={18} />
+            </div>
+            <h3>Review. Then approve.</h3>
+            <p>
+              Check your settings and the full cost before approving in your own
+              wallet.
+            </p>
+            <span class="step-label">MAKE IT YOURS</span>
+          </article>
+        </div>
+        <div class="cost-note">
+          <Icon name="info" size={19} />
+          <div class="cost-note-body">
+            <p>
+              <strong>Transparent service fees.</strong>{' '}
+              <span>{TOKEN_PRICING.spl.label}: {TOKEN_PRICING.spl.serviceFee} SOL</span>
+              {' · '}
+              <span>{TOKEN_PRICING.token2022.label}: {TOKEN_PRICING.token2022.serviceFee} SOL</span>
+            </p>
+            <p class="cost-note-sub">
+              Logo, metadata, links, and authority choices are included. Network
+              transaction fees and account balances are separate and shown
+              before you sign. This preview does not charge anything.
+            </p>
+          </div>
+          <a href="/pricing/">
+            See pricing <Icon name="arrow" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="learn-section container section" id="learn">
+      <div class="section-topline">
+        <span class="eyebrow">03 / A LITTLE KNOW-HOW</span>
+        <a
+          class="section-aside source-link"
+          href="https://solana.com/developers/docs/tokens"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          SOLANA DOCUMENTATION <Icon name="diagonal" size={14} />
+        </a>
+      </div>
+      <div class="section-heading">
+        <h2>
+          Know the network.
+          <br /> Build with <span class="heading-accent">confidence.</span>
+        </h2>
+        <p>
+          A few things worth understanding
+          <br /> before your first mint.
+        </p>
+      </div>
+      <div class="guide-list">
+        {guides.map((guide) => (
+          <a class="guide-row" href={`/guides/${guide.slug}/`}>
+            <span class="guide-index">{guide.index}</span>
+            <span class="guide-category">{guide.category}</span>
+            <h3>{guide.title}</h3>
+            <span class="guide-read">{guide.readTime}</span>
+            <Icon name="arrow" size={20} />
+          </a>
+        ))}
+      </div>
+      <div class="guide-list-cta">
+        <a class="text-link" href="/guides/">
+          Browse all guides <Icon name="arrow" size={17} />
+        </a>
+      </div>
+    </section>
+
+    <section class="faq-section container section" id="faq">
+      <div class="faq-intro">
+        <span class="eyebrow">04 / THE PRACTICAL STUFF</span>
+        <h2>
+          Questions before
+          <br /> your first mint?
+        </h2>
+        <p>Understand the details before they’re on-chain.</p>
+        <div class="faq-network">
+          <img src="/brand/solana-mark.svg" alt="" width="35" height="30" />
+          <span>
+            Built for Solana.
+            <br />
+            <small>Designed for clarity.</small>
+          </span>
+        </div>
+      </div>
+      <div class="faq-list">
+        {faqs.map(([question, answer]) => (
+          <details>
+            <summary>
+              {question}
+              <Icon name="plus" size={19} />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="seo-hub container" aria-labelledby="explore-hub-title">
+      <div class="seo-hub-header">
+        <h2 id="explore-hub-title">Explore Solana Token Maker</h2>
+        <p>Direct links to the creator studio, pricing, extensions, and guides.</p>
+      </div>
+      <div class="seo-hub-grid">
+        <a class="seo-hub-link" href="/create-token/">
+          <span>Create a Solana token</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/features/">
+          <span>Token-2022 features</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/pricing/">
+          <span>Pricing (SPL &amp; 2022)</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/solana-token-creation-cost/">
+          <span>Token creation cost</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/how-to-create-a-solana-token/">
+          <span>How to create a token</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/spl-vs-token-2022/">
+          <span>SPL vs Token-2022</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/solana-token-authorities/">
+          <span>Token authorities</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/solana-token-logo-metadata-requirements/">
+          <span>Logo &amp; metadata JSON</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/revoke-mint-and-freeze-authority/">
+          <span>Revoke authority checklist</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/guides/token-2022-transfer-fee-guide/">
+          <span>Token-2022 transfer fees</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/tools/supply-calculator/">
+          <span>Supply calculator</span>
+          <Icon name="arrow" size={15} />
+        </a>
+        <a class="seo-hub-link" href="/tools/metadata-generator/">
+          <span>Metadata JSON generator</span>
+          <Icon name="arrow" size={15} />
+        </a>
+      </div>
+    </section>
+
+    <section class="cta-section container">
+      <div class="cta-copy">
+        <span class="eyebrow">
+          <span class="status-dot"></span> YOUR NEXT TOKEN STARTS HERE
+        </span>
+        <h2>
+          Your idea.
+          <br /> <span class="heading-accent">Solana-ready.</span>
+        </h2>
+        <a class="button button-mint" data-start href="/create-token/">
+          Configure your token <Icon name="arrow" size={20} />
+        </a>
+      </div>
+      <div class="cta-art" aria-hidden="true">
+        <div class="block block-one"></div>
+        <div class="block block-two"></div>
+        <div class="block block-three"></div>
+        <span class="cta-art-label">DESIGN. CONFIGURE. CREATE.</span>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue exploring" />
+  <script>
+    import '../scripts/home';
+  </script>
+</Base>

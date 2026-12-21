@@ -1,0 +1,243 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/tools.css';
+
+const title = 'Solana Token Metadata JSON Generator | Solana Token Maker';
+const description =
+  'Build clean, wallet-friendly off-chain metadata JSON for your Solana token with UTF-8 byte counters, social links, copy, and download. No wallet required.';
+const pageUrl = new URL('/tools/metadata-generator/', Astro.site).toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Solana Token Metadata JSON Generator',
+  url: pageUrl,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description,
+};
+---
+
+<Base title={title} description={description} schema={schema}>
+  <SiteHeader active="tools" />
+
+  <main id="main" class="tools-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span>Tools</span>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Metadata JSON generator</span>
+    </nav>
+
+    <section class="tools-hero" aria-labelledby="meta-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> FREE SOLANA MICRO-TOOL
+      </span>
+      <h1 id="meta-title">
+        Token metadata
+        <br /> <span class="heading-accent">JSON generator.</span>
+      </h1>
+      <p class="tools-lead">
+        Generate clean off-chain JSON metadata ready to upload to IPFS,
+        Arweave, or your HTTPS CDN. Check UTF-8 byte limits before minting.
+      </p>
+      <div class="tools-switcher" role="navigation" aria-label="Micro-tools">
+        <a href="/tools/supply-calculator/">Supply calculator</a>
+        <a href="/tools/metadata-generator/" aria-current="page">
+          Metadata JSON generator
+        </a>
+      </div>
+    </section>
+
+    <section class="tool-grid" aria-label="Metadata generator workspace">
+      <div class="tool-card">
+        <h2>Metadata fields</h2>
+        <div class="tool-field-row">
+          <div class="tool-field">
+            <label for="meta-name">
+              Token name
+              <small id="bytes-name">10 / 32 bytes</small>
+            </label>
+            <input id="meta-name" type="text" value="Nova Token" autocomplete="off" />
+          </div>
+          <div class="tool-field">
+            <label for="meta-symbol">
+              Symbol
+              <small id="bytes-symbol">4 / 10 bytes</small>
+            </label>
+            <input id="meta-symbol" type="text" value="NOVA" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="tool-field">
+          <label for="meta-desc">Description</label>
+          <textarea
+            id="meta-desc"
+            placeholder="Describe your token, utility, or community..."
+          >Community utility token built on Solana.</textarea>
+        </div>
+
+        <div class="tool-field">
+          <label for="meta-image">
+            Image URL
+            <small>HTTPS, square PNG/JPG/WebP</small>
+          </label>
+          <input
+            id="meta-image"
+            type="url"
+            placeholder="HTTPS URL to your 512x512 logo"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="tool-field-row">
+          <div class="tool-field">
+            <label for="meta-website">Website URL</label>
+            <input
+              id="meta-website"
+              type="url"
+              placeholder="Project website URL"
+              autocomplete="off"
+            />
+          </div>
+          <div class="tool-field">
+            <label for="meta-twitter">X / Twitter URL</label>
+            <input
+              id="meta-twitter"
+              type="url"
+              placeholder="X profile URL"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="tool-field-row">
+          <div class="tool-field">
+            <label for="meta-telegram">Telegram URL</label>
+            <input
+              id="meta-telegram"
+              type="url"
+              placeholder="Telegram group URL"
+              autocomplete="off"
+            />
+          </div>
+          <div class="tool-field">
+            <label for="meta-discord">Discord URL</label>
+            <input
+              id="meta-discord"
+              type="url"
+              placeholder="Discord invite URL"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <h2>Live JSON output</h2>
+        <pre class="json-preview" id="json-output"></pre>
+        <div class="tool-actions">
+          <button type="button" class="button button-dark" id="copy-json">
+            Copy JSON
+          </button>
+          <button type="button" class="tool-btn-secondary" id="download-json">
+            Download .json
+          </button>
+        </div>
+        <p class="tool-copy-note" id="copy-note" role="status"></p>
+      </div>
+    </section>
+
+    <div class="tool-cta-bar">
+      <p>
+        <strong>Need help with logo specs?</strong> Read our{' '}
+        <a href="/guides/solana-token-logo-metadata-requirements/" style="text-decoration: underline; font-weight: 600;">
+          logo &amp; metadata guide
+        </a>{' '}
+        or open Token Studio to configure your full token.
+      </p>
+      <a class="button button-dark" href="/create-token/">
+        Open Token Studio <Icon name="arrow" size={18} />
+      </a>
+    </div>
+  </main>
+
+  <SiteFooter />
+  <WalletDialog buttonText="Continue editing" />
+
+  <script>
+    const enc = new TextEncoder();
+    const getVal = (id: string) =>
+      document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!.value.trim();
+    const outputEl = document.querySelector<HTMLElement>('#json-output')!;
+    const bytesName = document.querySelector<HTMLElement>('#bytes-name')!;
+    const bytesSymbol = document.querySelector<HTMLElement>('#bytes-symbol')!;
+    const copyNote = document.querySelector<HTMLElement>('#copy-note')!;
+
+    let latestJson = '';
+
+    function render() {
+      const name = getVal('meta-name');
+      const symbol = getVal('meta-symbol').toUpperCase();
+      const description = getVal('meta-desc');
+      const image = getVal('meta-image');
+      const website = getVal('meta-website');
+      const twitter = getVal('meta-twitter');
+      const telegram = getVal('meta-telegram');
+      const discord = getVal('meta-discord');
+
+      const nameBytes = enc.encode(name).length;
+      const symbolBytes = enc.encode(symbol).length;
+      bytesName.textContent = `${nameBytes} / 32 bytes`;
+      bytesSymbol.textContent = `${symbolBytes} / 10 bytes`;
+
+      const extensions: Record<string, string> = {};
+      if (website) extensions.website = website;
+      if (twitter) extensions.twitter = twitter;
+      if (telegram) extensions.telegram = telegram;
+      if (discord) extensions.discord = discord;
+
+      const payload: Record<string, unknown> = {
+        name,
+        symbol,
+        description,
+      };
+      if (image) payload.image = image;
+      if (website) payload.external_url = website;
+      if (Object.keys(extensions).length > 0) payload.extensions = extensions;
+
+      latestJson = JSON.stringify(payload, null, 2);
+      outputEl.textContent = latestJson;
+    }
+
+    document.querySelectorAll('#main input, #main textarea').forEach((el) => {
+      el.addEventListener('input', render);
+    });
+
+    document.querySelector<HTMLButtonElement>('#copy-json')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(latestJson);
+        copyNote.textContent = 'Metadata JSON copied to clipboard.';
+      } catch {
+        copyNote.textContent = 'Select the JSON block and press Cmd/Ctrl+C to copy.';
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>('#download-json')!.addEventListener('click', () => {
+      const blob = new Blob([latestJson], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(getVal('meta-symbol') || 'token').toLowerCase()}-metadata.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      copyNote.textContent = 'Downloaded metadata JSON file.';
+    });
+
+    render();
+  </script>
+</Base>

@@ -1,0 +1,505 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import '../../styles/admin.css';
+---
+
+<Base
+  title="Admin Dashboard | Solana Token Maker"
+  description="Private operations dashboard for recent token deployments and contact form messages."
+  noindex={true}
+>
+  <SiteHeader showWallet={false} />
+
+  <main id="main" class="admin-page container">
+    <section id="admin-login" class="admin-login-card" aria-labelledby="admin-login-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> RESTRICTED ACCESS
+      </span>
+      <h2 id="admin-login-title">Admin dashboard</h2>
+      <p>
+        Enter your <code>ADMIN_TOKEN</code> configured in Cloudflare Pages to
+        view recent deployments, revenue, countries, and contact messages.
+      </p>
+      <form id="admin-login-form" class="admin-login-form">
+        <label for="admin-token-input">
+          Admin token
+          <input
+            id="admin-token-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Paste ADMIN_TOKEN"
+            required
+          />
+        </label>
+        <p id="admin-login-error" class="admin-error" hidden></p>
+        <button type="submit" class="admin-btn admin-btn-primary">
+          Sign in to dashboard
+        </button>
+      </form>
+    </section>
+
+    <section id="admin-app" hidden>
+      <header class="admin-header">
+        <div>
+          <span class="eyebrow">
+            <span class="status-dot"></span> OPERATIONS
+          </span>
+          <h1>Admin dashboard</h1>
+          <p>Recent token deployments, fees paid, countries, and inbox messages.</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="admin-refresh" class="admin-btn">
+            Refresh
+          </button>
+          <button type="button" id="admin-logout" class="admin-btn">
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <div id="admin-status" class="admin-status" role="status" aria-live="polite" hidden></div>
+
+      <div class="admin-kpis">
+        <article class="admin-kpi">
+          <span class="admin-kpi-label">Total Deploys</span>
+          <span id="kpi-total-deploys" class="admin-kpi-value">0</span>
+          <span id="kpi-deploy-split" class="admin-kpi-sub">0 mainnet · 0 devnet</span>
+        </article>
+        <article class="admin-kpi">
+          <span class="admin-kpi-label">Mainnet Revenue</span>
+          <span id="kpi-mainnet-sol" class="admin-kpi-value">0.00 SOL</span>
+          <span class="admin-kpi-sub">Confirmed service fees</span>
+        </article>
+        <article class="admin-kpi">
+          <span class="admin-kpi-label">Devnet Fees</span>
+          <span id="kpi-devnet-sol" class="admin-kpi-value">0.00 SOL</span>
+          <span class="admin-kpi-sub">Test network records</span>
+        </article>
+        <article class="admin-kpi">
+          <span class="admin-kpi-label">Unread Messages</span>
+          <span id="kpi-unread-messages" class="admin-kpi-value">0</span>
+          <span id="kpi-total-messages" class="admin-kpi-sub">0 total messages</span>
+        </article>
+      </div>
+
+      <div id="admin-countries" class="admin-countries" hidden>
+        <span class="admin-countries-label">Top Countries</span>
+        <div id="admin-countries-list"></div>
+      </div>
+
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button
+          type="button"
+          class="admin-tab is-active"
+          data-admin-tab="deployments"
+        >
+          Recent deploys
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="messages">
+          Contact messages
+        </button>
+      </nav>
+
+      <section id="panel-deployments" class="admin-panel" aria-label="Recent token deployments">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Token</th>
+                <th>Package</th>
+                <th>Paid</th>
+                <th>Network</th>
+                <th>Country</th>
+                <th>Mint Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="deployments-tbody"></tbody>
+          </table>
+        </div>
+        <p id="deployments-empty" class="admin-empty" hidden>
+          No token deployments recorded yet.
+        </p>
+      </section>
+
+      <section id="panel-messages" class="admin-panel" aria-label="Contact messages" hidden>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Sender</th>
+                <th>Topic</th>
+                <th>Country</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="messages-tbody"></tbody>
+          </table>
+        </div>
+        <p id="messages-empty" class="admin-empty" hidden>
+          No contact messages yet.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <SiteFooter />
+  <WalletDialog />
+
+  <script>
+    const TOKEN_KEY = 'stm:admin_token';
+
+    const loginSection = document.querySelector<HTMLElement>('#admin-login');
+    const appSection = document.querySelector<HTMLElement>('#admin-app');
+    const loginForm = document.querySelector<HTMLFormElement>('#admin-login-form');
+    const tokenInput = document.querySelector<HTMLInputElement>('#admin-token-input');
+    const loginError = document.querySelector<HTMLElement>('#admin-login-error');
+    const statusBox = document.querySelector<HTMLElement>('#admin-status');
+
+    interface DeploymentRow {
+      id: number;
+      mint_address: string;
+      tx_signature: string;
+      wallet_address: string;
+      token_name: string;
+      token_symbol: string;
+      program: 'spl' | 'token2022';
+      fee_sol: number;
+      network: 'devnet' | 'mainnet';
+      country: string;
+      metadata_uri: string;
+      status: string;
+      created_at: string;
+    }
+
+    interface MessageRow {
+      id: number;
+      name: string;
+      email: string;
+      topic: string;
+      message: string;
+      country: string;
+      status: 'new' | 'read' | 'archived';
+      created_at: string;
+    }
+
+    interface OverviewPayload {
+      ok: boolean;
+      error?: string;
+      summary: {
+        totalDeploys: number;
+        mainnetCount: number;
+        mainnetSol: number;
+        devnetCount: number;
+        devnetSol: number;
+        unreadMessages: number;
+        totalMessages: number;
+        topCountries: Array<{ country: string; count: number }>;
+      };
+      deployments: DeploymentRow[];
+      messages: MessageRow[];
+    }
+
+    const getToken = () => {
+      try {
+        return sessionStorage.getItem(TOKEN_KEY) || '';
+      } catch {
+        return '';
+      }
+    };
+
+    const setToken = (value: string) => {
+      try {
+        if (value) sessionStorage.setItem(TOKEN_KEY, value);
+        else sessionStorage.removeItem(TOKEN_KEY);
+      } catch {
+        // ignore
+      }
+    };
+
+    const showStatus = (text: string) => {
+      if (!statusBox) return;
+      statusBox.textContent = text;
+      statusBox.hidden = !text;
+    };
+
+    const shortAddr = (addr: string) =>
+      addr && addr.length > 12 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr || '—';
+
+    const fmtDate = (iso: string) => {
+      const normalized = iso.includes('T') ? iso : `${iso.replace(' ', 'T')}Z`;
+      const d = new Date(normalized);
+      return Number.isNaN(d.getTime())
+        ? iso
+        : d.toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+    };
+
+    const el = <K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      className = '',
+      text = '',
+    ) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    const explorerMintUrl = (mint: string, network: 'devnet' | 'mainnet') => {
+      const base = ['https:', '', 'explorer.solana.com', 'address', encodeURIComponent(mint)].join('/');
+      return network === 'devnet' ? `${base}?cluster=devnet` : base;
+    };
+
+    const renderDeployments = (rows: DeploymentRow[]) => {
+      const tbody = document.querySelector<HTMLElement>('#deployments-tbody');
+      const empty = document.querySelector<HTMLElement>('#deployments-empty');
+      if (!tbody || !empty) return;
+      tbody.replaceChildren();
+      empty.hidden = rows.length > 0;
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        tr.append(el('td', '', fmtDate(row.created_at)));
+
+        const tokenTd = document.createElement('td');
+        tokenTd.append(
+          el('strong', '', row.token_name),
+          document.createTextNode(` (${row.token_symbol})`),
+        );
+        tr.append(tokenTd);
+
+        const pkgTd = document.createElement('td');
+        pkgTd.append(
+          el(
+            'span',
+            `admin-badge ${row.program === 'token2022' ? 'admin-badge-2022' : 'admin-badge-spl'}`,
+            row.program === 'token2022' ? 'Token-2022' : 'Standard SPL',
+          ),
+        );
+        tr.append(pkgTd);
+
+        tr.append(el('td', 'admin-mono', `${Number(row.fee_sol).toFixed(2)} SOL`));
+
+        const netTd = document.createElement('td');
+        netTd.append(
+          el(
+            'span',
+            `admin-badge ${row.network === 'mainnet' ? 'admin-badge-mainnet' : 'admin-badge-devnet'}`,
+            row.network === 'mainnet' ? 'Mainnet' : 'Devnet',
+          ),
+        );
+        tr.append(netTd);
+
+        tr.append(el('td', 'admin-mono', row.country || 'XX'));
+
+        const mintTd = document.createElement('td');
+        const link = el('a', 'admin-mono', shortAddr(row.mint_address));
+        link.href = explorerMintUrl(row.mint_address, row.network);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        mintTd.append(link);
+        tr.append(mintTd);
+
+        tr.append(el('td', '', row.status));
+        tbody.append(tr);
+      }
+    };
+
+    const updateMessage = async (
+      id: number,
+      method: 'PATCH' | 'DELETE',
+      status?: 'new' | 'read' | 'archived',
+    ) => {
+      const token = getToken();
+      const res = await fetch(`/api/admin/messages/${id}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(method === 'PATCH' ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: method === 'PATCH' ? JSON.stringify({ status }) : undefined,
+      });
+      if (!res.ok) {
+        showStatus('Could not update message. Please try again.');
+        return;
+      }
+      await loadOverview(token);
+    };
+
+    const renderMessages = (rows: MessageRow[]) => {
+      const tbody = document.querySelector<HTMLElement>('#messages-tbody');
+      const empty = document.querySelector<HTMLElement>('#messages-empty');
+      if (!tbody || !empty) return;
+      tbody.replaceChildren();
+      empty.hidden = rows.length > 0;
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        tr.append(el('td', '', fmtDate(row.created_at)));
+
+        const senderTd = document.createElement('td');
+        const emailLink = el('a', 'admin-mono', row.email);
+        emailLink.href = `mailto:${row.email}`;
+        senderTd.append(
+          el('strong', '', row.name),
+          document.createElement('br'),
+          emailLink,
+        );
+        tr.append(senderTd);
+
+        tr.append(el('td', '', row.topic));
+        tr.append(el('td', 'admin-mono', row.country || 'XX'));
+
+        const msgTd = document.createElement('td');
+        msgTd.append(el('div', 'admin-msg-body', row.message));
+        tr.append(msgTd);
+
+        const statusTd = document.createElement('td');
+        statusTd.append(
+          el(
+            'span',
+            `admin-badge ${row.status === 'new' ? 'admin-badge-new' : 'admin-badge-devnet'}`,
+            row.status,
+          ),
+        );
+        tr.append(statusTd);
+
+        const actionsTd = document.createElement('td');
+        const actions = el('div', 'admin-msg-actions');
+        if (row.status === 'new') {
+          const readBtn = el('button', 'admin-btn admin-btn-sm', 'Mark read');
+          readBtn.type = 'button';
+          readBtn.addEventListener('click', () => updateMessage(row.id, 'PATCH', 'read'));
+          actions.append(readBtn);
+        }
+        if (row.status !== 'archived') {
+          const archBtn = el('button', 'admin-btn admin-btn-sm', 'Archive');
+          archBtn.type = 'button';
+          archBtn.addEventListener('click', () => updateMessage(row.id, 'PATCH', 'archived'));
+          actions.append(archBtn);
+        }
+        const delBtn = el('button', 'admin-btn admin-btn-sm admin-btn-danger', 'Delete');
+        delBtn.type = 'button';
+        delBtn.addEventListener('click', () => updateMessage(row.id, 'DELETE'));
+        actions.append(delBtn);
+        actionsTd.append(actions);
+        tr.append(actionsTd);
+
+        tbody.append(tr);
+      }
+    };
+
+    const loadOverview = async (token: string) => {
+      showStatus('Loading data...');
+      try {
+        const res = await fetch('/api/admin/overview', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.status === 401) {
+          setToken('');
+          if (loginSection) loginSection.hidden = false;
+          if (appSection) appSection.hidden = true;
+          if (loginError) {
+            loginError.textContent = 'Invalid admin token.';
+            loginError.hidden = false;
+          }
+          showStatus('');
+          return;
+        }
+        const data = (await res.json()) as OverviewPayload;
+        if (!res.ok || !data.ok) {
+          showStatus(data.error || 'Admin API is not configured yet.');
+          return;
+        }
+
+        if (loginSection) loginSection.hidden = true;
+        if (appSection) appSection.hidden = false;
+        if (loginError) loginError.hidden = true;
+
+        const { summary } = data;
+        document.querySelector('#kpi-total-deploys')!.textContent = String(summary.totalDeploys);
+        document.querySelector('#kpi-deploy-split')!.textContent =
+          `${summary.mainnetCount} mainnet · ${summary.devnetCount} devnet`;
+        document.querySelector('#kpi-mainnet-sol')!.textContent =
+          `${summary.mainnetSol.toFixed(2)} SOL`;
+        document.querySelector('#kpi-devnet-sol')!.textContent =
+          `${summary.devnetSol.toFixed(2)} SOL`;
+        document.querySelector('#kpi-unread-messages')!.textContent =
+          String(summary.unreadMessages);
+        document.querySelector('#kpi-total-messages')!.textContent =
+          `${summary.totalMessages} total messages`;
+
+        const countriesWrap = document.querySelector<HTMLElement>('#admin-countries');
+        const countriesList = document.querySelector<HTMLElement>('#admin-countries-list');
+        if (countriesWrap && countriesList) {
+          countriesList.replaceChildren();
+          for (const c of summary.topCountries) {
+            countriesList.append(
+              el('span', 'admin-country-pill', `${c.country}: ${c.count}`),
+            );
+          }
+          countriesWrap.hidden = summary.topCountries.length === 0;
+        }
+
+        renderDeployments(data.deployments);
+        renderMessages(data.messages);
+        showStatus('');
+      } catch {
+        showStatus(
+          'Could not reach /api/admin/overview. Deploy to Cloudflare Pages with D1 binding to enable the admin API.',
+        );
+      }
+    };
+
+    loginForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const token = tokenInput?.value.trim() || '';
+      if (!token) return;
+      setToken(token);
+      if (loginError) loginError.hidden = true;
+      await loadOverview(token);
+    });
+
+    document.querySelector('#admin-refresh')?.addEventListener('click', () => {
+      const token = getToken();
+      if (token) loadOverview(token);
+    });
+
+    document.querySelector('#admin-logout')?.addEventListener('click', () => {
+      setToken('');
+      if (appSection) appSection.hidden = true;
+      if (loginSection) loginSection.hidden = false;
+      if (tokenInput) tokenInput.value = '';
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.adminTab;
+        document.querySelectorAll('[data-admin-tab]').forEach((t) => {
+          t.classList.toggle('is-active', t === tab);
+        });
+        const depPanel = document.querySelector<HTMLElement>('#panel-deployments');
+        const msgPanel = document.querySelector<HTMLElement>('#panel-messages');
+        if (depPanel) depPanel.hidden = target !== 'deployments';
+        if (msgPanel) msgPanel.hidden = target !== 'messages';
+      });
+    });
+
+    const savedToken = getToken();
+    if (savedToken) {
+      loadOverview(savedToken);
+    }
+  </script>
+</Base>

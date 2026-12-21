@@ -1,0 +1,53 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+---
+
+<footer class="site-footer container">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <Brand />
+      <p>From an idea to your next Solana token.</p>
+    </div>
+    <nav class="footer-columns" aria-label="Footer navigation">
+      <div class="footer-col">
+        <span class="footer-col-title">Product</span>
+        <a href="/create-token/">Create token</a>
+        <a href="/manage-token/">Manage token</a>
+        <a href="/features/">Features</a>
+        <a href="/pricing/">Pricing</a>
+        <a href="/tools/supply-calculator/">Supply calculator</a>
+        <a href="/tools/metadata-generator/">Metadata generator</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-col-title">Learn</span>
+        <a href="/guides/">All guides</a>
+        <a href="/guides/spl-vs-token-2022/">SPL vs Token-2022</a>
+        <a href="/guides/solana-token-authorities/">Token authorities</a>
+        <a href="/guides/solana-token-logo-metadata-requirements/">Logo &amp; metadata</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-col-title">Company</span>
+        <a href="/contact/">Contact</a>
+        <a href="/terms/">Terms of Service</a>
+        <a href="/privacy/">Privacy Policy</a>
+      </div>
+    </nav>
+    <a
+      class="footer-network"
+      href="https://solana.com"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img src="/brand/solana-mark.svg" width="20" height="16" alt="" /> Built
+      on Solana <Icon name="diagonal" size={13} />
+    </a>
+  </div>
+  <div class="footer-bottom">
+    <span>© {new Date().getFullYear()} Solana Token Maker</span>
+    <p>An independent tool. Not affiliated with the Solana Foundation.</p>
+    <span class="local-preview">
+      <span></span> DEVNET &amp; MAINNET
+    </span>
+  </div>
+</footer>

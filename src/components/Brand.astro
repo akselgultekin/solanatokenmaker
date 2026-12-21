@@ -1,0 +1,33 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<a
+  href="/"
+  class:list={['brand', { compact }]}
+  aria-label="Solana Token Maker home"
+>
+  <svg viewBox="0 0 36 40" fill="none" aria-hidden="true">
+    <path
+      d="m18 2 16 9v18l-16 9L2 29V11L18 2Z"
+      stroke="currentColor"
+      stroke-width="2.2"
+    />
+    <path
+      d="m2 11 16 9 16-9M18 20v18M10 7l16 9v9l-8 4-8-4V16l8-5 8 5"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span>
+    solana
+    <span class="brand-bottom">
+      token maker<span class="brand-period">.</span>
+    </span>
+  </span>
+</a>

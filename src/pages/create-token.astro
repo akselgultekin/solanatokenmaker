@@ -1,0 +1,992 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import ExtensionOption from '../components/ExtensionOption.astro';
+import DisclosureCue from '../components/DisclosureCue.astro';
+import { extensionGroups, extensions, DECIMALS_CHOICES } from '../lib/creator';
+import { TOKEN_PRICING } from '../lib/pricing';
+import '../styles/creator.css';
+import '../styles/creator-single.css';
+const authorityRows = [
+  {
+    id: 'mint',
+    title: 'Mint authority',
+    text: 'Who can create more tokens after the initial supply?',
+    retained: 'Keep the ability to increase supply.',
+    revoked:
+      'No more tokens can be minted after the initial allocation. This is irreversible on-chain.',
+    default: 'revoke',
+  },
+  {
+    id: 'freeze',
+    title: 'Freeze authority',
+    text: 'Who can freeze and thaw individual token accounts?',
+    retained: 'Keep the ability to restrict holder accounts.',
+    revoked:
+      'Individual token accounts cannot be frozen by a freeze authority. This is irreversible on-chain.',
+    default: 'revoke',
+  },
+  {
+    id: 'update',
+    title: 'Metadata update authority',
+    text: 'Who can change the token’s on-chain metadata record?',
+    retained: 'Keep the ability to update your token information.',
+    revoked:
+      'Make the metadata record immutable. Hosted image and JSON content can still change at their URL.',
+    default: 'retain',
+  },
+];
+---
+
+<Base
+  title="Create a Solana Token — Token Studio | Solana Token Maker"
+  description="Configure a Solana token with supply, metadata, clear authorities, and advanced Token-2022 settings. Review and export your token configuration in a local frontend preview."
+>
+  <SiteHeader active="create" />
+  <main id="main" class="creator-page container">
+    <div class="creator-breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span>Token studio</span>
+      <span class="creator-mode">
+        <span class="status-dot"></span> DEVNET TESTNET READY
+      </span>
+    </div>
+    <div class="creator-heading">
+      <div>
+        <p class="eyebrow">
+          <img src="/brand/solana-mark.svg" width="22" height="19" alt="" />{' '}
+          YOUR TOKEN. YOUR CONFIGURATION.
+        </p>
+        <h1>
+          Build your <span class="heading-accent">next token.</span>
+        </h1>
+        <p>
+          Everything in one place. Open the advanced options only when you need
+          them.
+        </p>
+      </div>
+      <div class="draft-actions">
+        <button type="button" class="creator-secondary" data-save>
+          <Icon name="clock" size={18} /> Save draft
+        </button>
+        <button type="button" class="creator-reset" data-reset>
+          Reset
+        </button>
+      </div>
+    </div>
+    <div class="creator-preview-note">
+      <Icon name="info" size={19} />
+      <p>
+        Self-custody studio.{' '}
+        <span>
+          Connect Phantom, Solflare, or Backpack to check live RPC rent costs,
+          pin logo/metadata to IPFS, and export your configuration. On-chain
+          minting runs on Devnet first.
+        </span>
+      </p>
+    </div>
+    <div
+      id="creator-status"
+      role="status"
+      class="creator-status"
+      aria-live="polite"
+    ></div>
+    <button
+      type="button"
+      class="creator-preview-toggle"
+      id="toggle-preview"
+      aria-expanded="false"
+      aria-controls="token-preview"
+    >
+      <Icon name="layers" size={19} />
+      <span>Show live token preview</span>
+      <Icon name="plus" size={19} />
+    </button>
+    <div class="creator-workspace">
+      <form id="creator-form" novalidate>
+        <div
+          id="creator-errors"
+          class="creator-errors"
+          role="alert"
+          tabindex="-1"
+          hidden
+        >
+          <h2>A few details need your attention.</h2>
+          <ul></ul>
+        </div>
+        <section
+          id="creator-section-0"
+          class="creator-section"
+          aria-labelledby="details-title"
+        >
+          <div class="creator-card">
+            <div class="creator-card-heading">
+              <span class="creator-card-icon">
+                <Icon name="layers" size={23} />
+              </span>
+              <div>
+                <h2 id="details-title">Token details</h2>
+                <p>
+                  The foundation of your token. You can change these before the
+                  final review.
+                </p>
+              </div>
+            </div>
+            <fieldset class="program-fieldset">
+              <legend>Choose a token standard</legend>
+              <div class="program-options">
+                <label class="program-option">
+                  <input type="radio" name="program" value="spl" checked />
+                  <span class="program-choice">
+                    <span class="program-choice-top">
+                      <strong>Standard SPL</strong>
+                      <span class="program-radio"></span>
+                    </span>
+                    <span>
+                      For straightforward tokens with established tooling.
+                    </span>
+                    <span class="program-price">
+                      <strong>{TOKEN_PRICING.spl.serviceFee} SOL</strong> service fee
+                    </span>
+                    <small>THE ESSENTIALS</small>
+                  </span>
+                </label>
+                <label class="program-option">
+                  <input type="radio" name="program" value="token2022" />
+                  <span class="program-choice">
+                    <span class="program-choice-top">
+                      <strong>Token-2022</strong>
+                      <span class="program-radio"></span>
+                    </span>
+                    <span>
+                      For transfer rules and more specialized capabilities.
+                    </span>
+                    <span class="program-price">
+                      <strong>{TOKEN_PRICING.token2022.serviceFee} SOL</strong> service fee
+                    </span>
+                    <small>ADVANCED EXTENSIONS</small>
+                  </span>
+                </label>
+              </div>
+              <p class="field-help">
+                Both run on Solana. Logo, metadata, links, and authority choices
+                are included. Network charges are separate. Token-2022 support
+                varies by wallet, exchange, and extension.
+              </p>
+            </fieldset>
+            <div class="creator-field-grid">
+              <div class="creator-field">
+                <label for="name">
+                  Token name <span class="required-mark">*</span>
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  placeholder="e.g. Orbit Community"
+                  maxlength="32"
+                  autocomplete="off"
+                  aria-describedby="name-hint"
+                />
+                <p id="name-hint" class="field-help">
+                  Your token’s display name. Up to 32 UTF-8 bytes.
+                </p>
+              </div>
+              <div class="creator-field">
+                <label for="symbol">
+                  Symbol <span class="required-mark">*</span>
+                </label>
+                <input
+                  id="symbol"
+                  name="symbol"
+                  placeholder="e.g. ORBIT"
+                  maxlength="10"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="symbol-hint"
+                />
+                <p id="symbol-hint" class="field-help">
+                  A short ticker: 1–10 letters or numbers.
+                </p>
+              </div>
+              <div class="creator-field">
+                <label for="supply">
+                  Initial supply <span class="required-mark">*</span>
+                </label>
+                <input
+                  id="supply"
+                  name="supply"
+                  value="1000000000"
+                  inputmode="decimal"
+                  maxlength="280"
+                  aria-describedby="supply-hint"
+                />
+                <p id="supply-hint" class="field-help">
+                  Tokens to mint initially, before any mint authority is
+                  removed.
+                </p>
+                <div class="supply-shortcuts" aria-label="Supply shortcuts">
+                  <button type="button" data-supply-preset="1000000">
+                    1 million
+                  </button>
+                  <button type="button" data-supply-preset="100000000">
+                    100 million
+                  </button>
+                  <button type="button" data-supply-preset="1000000000">
+                    1 billion
+                  </button>
+                </div>
+              </div>
+              <div class="creator-field">
+                <label for="decimalsChoice">Decimals</label>
+                <select
+                  id="decimalsChoice"
+                  name="decimalsChoice"
+                  aria-describedby="decimals-hint"
+                >
+                  {DECIMALS_CHOICES.map((value) => (
+                    <option value={value} selected={value === 9}>
+                      {value}
+                      {value === 9
+                        ? ' — Solana default'
+                        : value === 0
+                          ? ' — Whole tokens only'
+                          : ''}
+                    </option>
+                  ))}
+                  <option value="custom">Custom precision</option>
+                </select>
+                <p id="decimals-hint" class="field-help">
+                  How small a fraction of one token can be.
+                </p>
+                <div
+                  id="custom-decimals-field"
+                  class="custom-decimals-field"
+                  hidden
+                >
+                  <label for="customDecimals">Custom decimals (0–255)</label>
+                  <input
+                    id="customDecimals"
+                    name="customDecimals"
+                    type="number"
+                    min="0"
+                    max="255"
+                    step="1"
+                    value="9"
+                  />
+                  <p class="field-help">
+                    High precision can limit usable supply and app
+                    compatibility.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="precision-example">
+              <Icon name="code" size={18} />
+              <p id="precision-example">1 token = 1,000,000,000 base units.</p>
+            </div>
+          </div>
+          <details
+            class="creator-card compact-settings"
+            id="recipient-settings"
+          >
+            <summary>
+              <span>
+                <Icon name="wallet" size={21} />
+                <span>
+                  <strong>Recipient & network</strong>
+                  <small>Your wallet and Devnet by default.</small>
+                </span>
+              </span>
+              <DisclosureCue />
+            </summary>
+            <div class="compact-settings-content">
+              <div class="creator-field">
+                <label for="recipientMode" class="sr-only">
+                  Initial recipient
+                </label>
+                <select id="recipientMode" name="recipientMode">
+                  <option value="wallet">My connected wallet</option>
+                  <option value="custom">A different public address</option>
+                </select>
+              </div>
+              <div class="creator-field" id="recipient-address-field" hidden>
+                <label for="recipientAddress">Recipient public address</label>
+                <input
+                  id="recipientAddress"
+                  name="recipientAddress"
+                  maxlength="44"
+                  placeholder="Solana wallet public address"
+                  autocomplete="off"
+                />
+                <p class="field-help">
+                  The address that will own the receiving token account.
+                </p>
+              </div>
+              <p class="field-help">
+                Creating a token does not create liquidity, set a market price,
+                or list it on an exchange.
+              </p>
+              <div class="network-preference">
+                <div class="creator-field">
+                  <label for="network">Network for your configuration</label>
+                  <select id="network" name="network">
+                    <option value="devnet">Devnet — test network</option>
+                    <option value="mainnet">Mainnet — real assets</option>
+                  </select>
+                  <p class="field-help">
+                    This only labels your draft. This frontend does not connect
+                    to either network or calculate live fees.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section
+          id="creator-section-1"
+          class="creator-section"
+          aria-labelledby="identity-title"
+        >
+          <div class="creator-card">
+            <div class="creator-card-heading">
+              <span class="creator-card-icon">
+                <Icon name="globe" size={23} />
+              </span>
+              <div>
+                <h2 id="identity-title">Logo & project information</h2>
+                <p>
+                  The image and information people will see in supported apps.
+                </p>
+              </div>
+            </div>
+            <div class="logo-upload-section">
+              <label for="logo" class="logo-dropzone" id="logo-dropzone">
+                <span class="logo-placeholder">
+                  <Icon name="plus" size={27} />
+                </span>
+                <img
+                  id="upload-preview"
+                  alt="Selected token logo preview"
+                  hidden
+                />
+                <span>
+                  <strong id="logo-label">Choose a token logo</strong>
+                  <span class="field-help">
+                    Or drop it here. PNG, JPEG or WebP, up to 2 MB.
+                    <br /> A square image works best.
+                  </span>
+                </span>
+                <input
+                  id="logo"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-describedby="logo-hint"
+                />
+              </label>
+              <button
+                type="button"
+                id="remove-logo"
+                class="creator-text-button"
+                hidden
+              >
+                Remove image
+              </button>
+              <p id="logo-hint" class="field-help">
+                Local preview only. Your image is not uploaded. Saved drafts do
+                not store image files.
+              </p>
+              <p id="logo-error" class="field-error" role="alert" hidden></p>
+            </div>
+            <details class="creator-disclosure" id="description-settings">
+              <summary>
+                <span>
+                  Description <span class="optional-label">optional</span>
+                </span>
+                <DisclosureCue />
+              </summary>
+              <div class="disclosure-content">
+                <div class="creator-field">
+                  <label for="description">
+                    Description <span class="optional-label">optional</span>
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="What is your token for? Keep it specific and useful."
+                  ></textarea>
+                  <div class="field-under">
+                    <p class="field-help">
+                      A clear description helps people understand your project.
+                    </p>
+                    <span id="description-count">0 / 1,000</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="creator-disclosure" id="project-links">
+              <summary>
+                <span>
+                  <Icon name="globe" size={18} /> Project links
+                </span>
+                <DisclosureCue />
+              </summary>
+              <div class="disclosure-content">
+                <div class="creator-field-grid">
+                  {[
+                    ['website', 'Website', 'https://yourproject.com'],
+                    ['twitter', 'X / Twitter', 'https://x.com/yourproject'],
+                    ['telegram', 'Telegram', 'https://t.me/yourproject'],
+                    ['discord', 'Discord', 'https://discord.gg/yourproject'],
+                  ].map(([id, label, placeholder]) => (
+                    <div class="creator-field">
+                      <label for={id}>{label}</label>
+                      <input
+                        type="url"
+                        id={id}
+                        name={id}
+                        placeholder={placeholder}
+                        autocomplete="off"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p class="field-help">
+                  Optional. Use complete HTTPS links so supported apps can open
+                  them safely.
+                </p>
+              </div>
+            </details>
+            <details class="creator-disclosure">
+              <summary>
+                <span>
+                  <Icon name="code" size={18} /> Metadata settings
+                </span>
+                <DisclosureCue />
+              </summary>
+              <div class="disclosure-content">
+                <div class="creator-field">
+                  <label for="metadataMode">Metadata layout</label>
+                  <select id="metadataMode" name="metadataMode">
+                    <option value="json">
+                      Metadata record + off-chain JSON
+                    </option>
+                    <option value="onmint" data-token2022-option>
+                      On-mint metadata — Token-2022
+                    </option>
+                  </select>
+                  <p class="field-help">
+                    Even with on-mint metadata, image files and the JSON
+                    referenced by the URI live outside the blockchain.
+                  </p>
+                </div>
+                <div class="creator-field">
+                  <label for="metadataUri">
+                    Existing metadata URI{' '}
+                    <span class="optional-label">optional</span>
+                  </label>
+                  <input
+                    id="metadataUri"
+                    name="metadataUri"
+                    maxlength="200"
+                    placeholder="https://, ipfs://, or ar://"
+                  />
+                  <p class="field-help">
+                    If provided, this URI is the published source. This preview
+                    does not fetch or verify the existing file. Otherwise,
+                    metadata will be generated at integration.
+                  </p>
+                  <div class="live-action-row">
+                    <button type="button" id="upload-ipfs-btn" class="creator-secondary">
+                      Upload logo &amp; metadata to Pinata (IPFS)
+                    </button>
+                  </div>
+                  <p id="ipfs-upload-status" class="live-action-status" role="status" aria-live="polite"></p>
+                </div>
+                <div class="custom-metadata-heading">
+                  <h3>Custom metadata</h3>
+                  <button
+                    type="button"
+                    class="creator-text-button"
+                    id="add-metadata"
+                  >
+                    <Icon name="plus" size={17} /> Add field
+                  </button>
+                </div>
+                <div id="custom-metadata-list"></div>
+                <p class="field-help">
+                  Optional key/value fields. Up to 10 entries. Their final
+                  representation depends on the chosen metadata layout.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section
+          id="creator-section-2"
+          class="creator-section"
+          aria-labelledby="permissions-title"
+        >
+          <div class="creator-card">
+            <div class="creator-card-heading">
+              <span class="creator-card-icon">
+                <Icon name="shield" size={23} />
+              </span>
+              <div>
+                <h2 id="permissions-title">Permissions, made explicit</h2>
+                <p>Choose what can change after your token is created.</p>
+              </div>
+            </div>
+            <div class="authority-presets">
+              <span>Quick setup</span>
+              <button type="button" data-authority-preset="fixed">
+                Fixed supply
+              </button>
+              <button type="button" data-authority-preset="rewards">
+                Ongoing rewards
+              </button>
+            </div>
+            {authorityRows.map((item) => (
+              <article class="authority-option compact-authority">
+                <div class="authority-option-heading">
+                  <h3>{item.title}</h3>
+                  <span class="authority-state" data-authority-state={item.id}>
+                    {item.default === 'revoke'
+                      ? 'Remove after mint'
+                      : 'Retained'}
+                  </span>
+                </div>
+                <div class="creator-field">
+                  <label class="sr-only" for={`${item.id}Authority`}>
+                    {item.title} action
+                  </label>
+                  <select
+                    id={`${item.id}Authority`}
+                    name={`${item.id}Authority`}
+                    data-authority={item.id}
+                  >
+                    <option value="retain" selected={item.default === 'retain'}>
+                      Keep with my wallet
+                    </option>
+                    <option value="revoke" selected={item.default === 'revoke'}>
+                      {item.id === 'update'
+                        ? 'Make metadata immutable'
+                        : 'Remove after the initial mint'}
+                    </option>
+                    <option value="custom">Assign to a public address</option>
+                  </select>
+                </div>
+                <div
+                  class="creator-field authority-address"
+                  id={`${item.id}-address-field`}
+                  hidden
+                >
+                  <label for={`${item.id}Address`}>
+                    {item.title} public address
+                  </label>
+                  <input
+                    id={`${item.id}Address`}
+                    name={`${item.id}Address`}
+                    maxlength="44"
+                    placeholder="Solana public address"
+                    autocomplete="off"
+                  />
+                </div>
+                <div
+                  class="authority-explanation"
+                  data-authority-explanation={item.id}
+                  data-retained={item.retained}
+                  data-revoked={item.revoked}
+                >
+                  <Icon name="info" size={16} />
+                  <p>
+                    {item.default === 'revoke' ? item.revoked : item.retained}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <details
+            class="creator-card advanced-settings"
+            id="advanced-settings"
+          >
+            <summary>
+              <span class="advanced-summary">
+                <span class="creator-card-icon">
+                  <Icon name="sliders" size={23} />
+                </span>
+                <span>
+                  <strong>Advanced settings</strong>
+                  <small>
+                    Token-2022 extensions & recipient account options
+                  </small>
+                </span>
+              </span>
+              <span class="advanced-summary-right">
+                <span class="extension-count" data-extension-count>
+                  0 selected
+                </span>
+                <DisclosureCue />
+              </span>
+            </summary>
+            <div class="advanced-content">
+              <div class="standard-notice" id="standard-notice">
+                <Icon name="layers" size={22} />
+                <div>
+                  <strong>These options use Token-2022.</strong>
+                  <p>
+                    Standard SPL keeps the essentials. Switch standards to
+                    configure extensions; check your intended wallets and
+                    exchanges before launching.
+                  </p>
+                  <button
+                    type="button"
+                    class="creator-text-button"
+                    id="switch-standard"
+                  >
+                    Use Token-2022 <Icon name="arrow" size={17} />
+                  </button>
+                </div>
+              </div>
+              <div class="token2022-notice" id="token2022-notice" hidden>
+                <Icon name="info" size={18} />
+                <p>
+                  Choose only what your project needs. Most mint extensions must
+                  be set at creation. Compatibility and network support will be
+                  verified during integration.
+                </p>
+              </div>
+              <div class="extension-search">
+                <Icon name="sliders" size={18} />
+                <label class="sr-only" for="extensionSearch">
+                  Find an advanced setting
+                </label>
+                <input
+                  type="search"
+                  id="extensionSearch"
+                  placeholder={`Find a setting across ${extensions.length} options…`}
+                  autocomplete="off"
+                />
+              </div>
+              <p id="extension-empty" class="field-help" hidden>
+                No settings match your search. Try “fee”, “group”, or “account”.
+              </p>
+              <fieldset id="extensions-fieldset" disabled>
+                <legend class="sr-only">Token-2022 extensions</legend>
+                {extensionGroups.map((group) => (
+                  <details
+                    class="extension-group"
+                    data-extension-group={group.id}
+                  >
+                    <summary>
+                      <span>
+                        <Icon name={group.icon} size={21} />
+                        <span>
+                          <strong>{group.title}</strong>
+                          <small>{group.subtitle}</small>
+                        </span>
+                      </span>
+                      <span class="group-count">
+                        {group.items.length}
+                        <DisclosureCue compact />
+                      </span>
+                    </summary>
+                    <div class="extension-group-content">
+                      {group.id === 'accounts' && (
+                        <p class="account-scope-note">
+                          <Icon name="info" size={17} /> These affect the
+                          initial recipient only. Token-2022 associated token
+                          accounts include immutable ownership automatically.
+                        </p>
+                      )}
+                      {group.items.map((item) => (
+                        <ExtensionOption extension={item} />
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </fieldset>
+              <a
+                class="extension-docs"
+                href="https://solana.com/developers/docs/tokens/extensions"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Explore Solana’s extension reference{' '}
+                <Icon name="diagonal" size={16} />
+              </a>
+            </div>
+          </details>
+        </section>
+
+        <div class="creator-form-footer single-form-footer">
+          <p>
+            <Icon name="lock" size={16} /> Your choices stay editable until the
+            final review.
+          </p>
+          <button type="submit" id="review-submit" class="button button-dark">
+            Review configuration <Icon name="arrow" size={20} />
+          </button>
+        </div>
+      </form>
+
+      <aside
+        id="token-preview"
+        class="creator-sidebar"
+        aria-label="Live token summary"
+      >
+        <div class="token-summary">
+          <div class="summary-heading">
+            <span class="micro-label">YOUR TOKEN</span>
+            <span class="summary-live">
+              <span></span> LIVE PREVIEW
+            </span>
+          </div>
+          <div class="summary-identity">
+            <div class="summary-logo">
+              <span data-summary-initial>?</span>
+              <img id="summary-image" alt="Your selected token logo" hidden />
+            </div>
+            <h2 data-summary-name>Your token</h2>
+            <span class="summary-symbol" data-summary-symbol>
+              TOKEN
+            </span>
+            <p id="summary-description">Your project starts here.</p>
+          </div>
+          <button
+            type="button"
+            class="button button-dark full-width"
+            id="review-configuration"
+          >
+            Review configuration <Icon name="arrow" size={19} />
+          </button>
+          <p class="summary-footer">
+            <Icon name="lock" size={14} /> No seed phrase. No private key.
+          </p>
+          <dl class="summary-properties">
+            <div>
+              <dt>Standard</dt>
+              <dd data-summary-program>Standard SPL</dd>
+            </div>
+            <div>
+              <dt>Initial supply</dt>
+              <dd data-summary-supply>1,000,000,000</dd>
+            </div>
+            <div>
+              <dt>Decimals</dt>
+              <dd data-summary-decimals>9</dd>
+            </div>
+            <div>
+              <dt>Mint authority</dt>
+              <dd data-summary-mint>Removed after mint</dd>
+            </div>
+            <div>
+              <dt>Freeze authority</dt>
+              <dd data-summary-freeze>Removed after mint</dd>
+            </div>
+            <div>
+              <dt>Network</dt>
+              <dd data-summary-network>Devnet</dd>
+            </div>
+          </dl>
+          <details class="summary-extensions">
+            <summary>
+              <span>Extensions</span>
+              <span data-summary-extension-count>0 selected</span>
+              <DisclosureCue compact />
+            </summary>
+            <ul id="summary-extension-list">
+              <li class="summary-empty">
+                Your core settings are ready to configure.
+              </li>
+            </ul>
+          </details>
+          <div class="summary-compatibility" id="summary-compatibility" hidden>
+            <Icon name="info" size={18} />
+            <p id="summary-compatibility-text"></p>
+          </div>
+          <details class="summary-cost">
+            <summary>
+              <Icon name="wallet" size={17} />
+              <h3>Cost breakdown</h3>
+              <DisclosureCue compact />
+            </summary>
+            <dl>
+              <div>
+                <dt>Service fee</dt>
+                <dd><span data-service-fee>{TOKEN_PRICING.spl.serviceFee}</span> SOL</dd>
+              </div>
+              <div>
+                <dt>Network fees</dt>
+                <dd>Separate — not calculated</dd>
+              </div>
+              <div>
+                <dt>Account balances</dt>
+                <dd>Separate — not calculated</dd>
+              </div>
+              <div class="summary-cost-total">
+                <dt>Preview</dt>
+                <dd data-price-expression>
+                  {TOKEN_PRICING.spl.serviceFee} SOL + network costs
+                </dd>
+              </div>
+            </dl>
+            <div class="live-action-row">
+              <button type="button" id="fetch-live-quote" class="creator-secondary">
+                Check live RPC cost
+              </button>
+            </div>
+            <p id="live-quote-output" class="live-action-status" role="status" aria-live="polite"></p>
+            <p>
+              Service fee is fixed per token standard. Live RPC rent and base
+              signature fee are estimated from the selected network.
+            </p>
+          </details>
+        </div>
+        <a class="creator-help-link" href="/guides/">
+          <Icon name="book" size={18} /> New to token settings? Start here.
+          <Icon name="diagonal" size={15} />
+        </a>
+      </aside>
+    </div>
+  </main>
+  <SiteFooter />
+  <dialog
+    id="review-dialog"
+    class="review-dialog"
+    aria-labelledby="review-title"
+  >
+    <div class="review-dialog-header">
+      <span class="micro-label">FINAL CONFIGURATION REVIEW</span>
+      <button
+        type="button"
+        class="close-dialog"
+        aria-label="Close configuration review"
+      >
+        <Icon name="close" size={23} />
+      </button>
+    </div>
+    <div class="review-dialog-content">
+      <section
+        id="review-section"
+        class="creator-review"
+        aria-labelledby="review-title"
+      >
+        <div class="creator-card review-card">
+          <div class="creator-card-heading">
+            <span class="creator-card-icon">
+              <Icon name="check" size={23} />
+            </span>
+            <div>
+              <h2 id="review-title">Review before it’s real.</h2>
+              <p>A readable record of every choice you’ve made.</p>
+            </div>
+          </div>
+          <div class="review-preview-label">
+            <span class="status-dot"></span> CONFIGURATION ONLY · NO SOL IS
+            SPENT
+          </div>
+          <div id="review-content"></div>
+          <div id="review-considerations" class="review-considerations">
+            <h3>Before an on-chain launch</h3>
+            <ul id="review-notes"></ul>
+          </div>
+          <div class="creator-review-end">
+            <Icon name="lock" size={22} />
+            <p>
+              <strong>
+                Review every setting carefully before launching.
+              </strong>{' '}
+              Direct on-chain minting and transaction signing will run on Solana
+              Devnet first before Mainnet is enabled.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div
+      id="review-status"
+      class="review-status"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <div class="review-dialog-footer">
+      <button type="button" class="creator-secondary close-dialog">
+        Keep editing
+      </button>
+      <button
+        type="button"
+        id="export-configuration"
+        class="button button-dark"
+      >
+        Export configuration <Icon name="arrow" size={19} />
+      </button>
+    </div>
+  </dialog>
+  <WalletDialog buttonText="Continue configuring" />
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-heading">
+      <span class="micro-label">START FRESH</span>
+      <button class="close-dialog" aria-label="Close reset confirmation">
+        <Icon name="close" />
+      </button>
+    </div>
+    <h2 id="reset-title">Reset this configuration?</h2>
+    <p class="dialog-subtitle">
+      This clears the form, selected image, and this studio’s saved draft on
+      your device.
+    </p>
+    <div class="reset-dialog-actions">
+      <button type="button" class="creator-secondary close-dialog">
+        Keep editing
+      </button>
+      <button type="button" class="button button-dark" id="confirm-reset">
+        Reset configuration
+      </button>
+    </div>
+  </dialog>
+  <template id="metadata-row-template">
+    <div class="custom-metadata-row">
+      <div class="creator-field">
+        <label>
+          Key
+          <input
+            data-meta-key
+            maxlength="64"
+            placeholder="e.g. category"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      <div class="creator-field">
+        <label>
+          Value
+          <input
+            data-meta-value
+            maxlength="256"
+            placeholder="e.g. community"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      <button
+        type="button"
+        class="metadata-remove"
+        aria-label="Remove metadata field"
+      >
+        <Icon name="close" size={19} />
+      </button>
+    </div>
+  </template>
+  <script>
+    import '../scripts/creator';
+    import '../scripts/live-studio';
+  </script>
+</Base>

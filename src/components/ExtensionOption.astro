@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+import DisclosureCue from './DisclosureCue.astro';
+import type { Extension } from '../lib/creator';
+const { extension: item } = Astro.props as { extension: Extension };
+---
+
+<article
+  class="extension-option"
+  data-extension={item.id}
+  data-search={`${item.name} ${item.summary}`.toLowerCase()}
+>
+  <div class="extension-top">
+    <div>
+      <label class="extension-label" for={`ext-${item.id}`}>
+        {item.name}
+      </label>
+      <p id={`hint-${item.id}`}>{item.summary}</p>
+    </div>
+    <label class="creator-switch">
+      <input
+        type="checkbox"
+        id={`ext-${item.id}`}
+        name={`ext-${item.id}`}
+        aria-describedby={`hint-${item.id}`}
+        data-extension-toggle={item.id}
+      />
+      <span aria-hidden="true"></span>
+      <span class="sr-only">Enable {item.name}</span>
+    </label>
+  </div>
+  <div class="extension-bottom">
+    <span
+      class:list={[
+        'scope-tag',
+        { account: item.scope === 'Recipient account' },
+      ]}
+    >
+      {item.scope}
+    </span>
+    <details class="setting-explanation">
+      <summary>
+        <span>What does this mean?</span><DisclosureCue compact />
+      </summary>
+      <p>{item.consequence}</p>
+      <a
+        href={`https://solana.com/developers/docs/tokens/extensions/${item.source}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Solana documentation <Icon name="diagonal" size={14} />
+      </a>
+    </details>
+  </div>
+  {item.fields && (
+    <fieldset
+      class="extension-fields"
+      data-extension-fields={item.id}
+      hidden
+      disabled
+    >
+      <legend class="sr-only">{item.name} configuration</legend>
+      <div class="creator-field-grid">
+        {item.fields.map((field) => (
+          <div
+            class:list={[
+              'creator-field',
+              { 'field-wide': field.address || field.id === 'auditorKey' },
+            ]}
+          >
+            <label for={field.id}>
+              {field.label}
+              {field.required && <span class="required-mark"> *</span>}
+            </label>
+            {field.type === 'select' ? (
+              <select id={field.id} name={field.id}>
+                {field.options?.map(([value, label]) => (
+                  <option value={value} selected={field.value === value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={field.id}
+                name={field.id}
+                type={field.type === 'number' ? 'number' : 'text'}
+                value={field.value || ''}
+                placeholder={field.placeholder}
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                maxlength={field.address ? 44 : 280}
+                data-address={field.address || undefined}
+                data-extension-required={field.required || undefined}
+                aria-describedby={field.help ? `${field.id}-hint` : undefined}
+                autocomplete="off"
+                inputmode={
+                  field.id === 'maxFee' || field.id === 'groupSize'
+                    ? 'decimal'
+                    : undefined
+                }
+              />
+            )}{' '}
+            {field.help && (
+              <p class="field-help" id={`${field.id}-hint`}>
+                {field.help}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  )}
+</article>

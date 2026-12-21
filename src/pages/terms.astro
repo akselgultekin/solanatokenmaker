@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/legal.css';
+
+const title = 'Terms of Service | Solana Token Maker';
+const description =
+  'Terms of service, disclaimers, and independent-tool notice for Solana Token Maker.';
+---
+
+<Base title={title} description={description}>
+  <SiteHeader active="terms" />
+
+  <main id="main" class="legal-page container">
+    <nav class="legal-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Terms of Service</span>
+    </nav>
+
+    <header class="legal-header">
+      <span class="eyebrow">
+        <span class="status-dot"></span> LEGAL &amp; DISCLAIMERS
+      </span>
+      <h1>Terms of Service</h1>
+      <p class="legal-lead">
+        Plain-language terms for using Solana Token Maker and understanding your
+        responsibilities when configuring, uploading metadata for, or launching
+        tokens.
+      </p>
+      <p class="legal-meta">Last updated · December 2026</p>
+    </header>
+
+    <div class="legal-notice">
+      <Icon name="info" size={20} />
+      <p>
+        By using Solana Token Maker, you agree to these terms. Because
+        blockchain transactions and authority revocations are irreversible,
+        always verify every parameter on Solana Devnet before using Mainnet.
+      </p>
+    </div>
+
+    <div class="legal-body">
+      <section class="legal-section">
+        <h2>1. Independent tool</h2>
+        <p>
+          Solana Token Maker is an independent software interface for the Solana
+          ecosystem. It is not affiliated with, endorsed by, or officially
+          partnered with the Solana Foundation or Solana Labs.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>2. No financial, legal, or tax advice</h2>
+        <p>
+          Nothing on this site constitutes financial, investment, legal, or tax
+          advice. You are solely responsible for evaluating your token design,
+          permissions, extension choices, and compliance with applicable laws in
+          your jurisdiction.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>3. Self-custody and irreversible actions</h2>
+        <p>
+          We will never ask for your wallet seed phrase or private key. Every
+          transaction is reviewed and approved directly in your wallet. Token
+          creation and authority revocations (such as removing mint, freeze, or
+          update authority) are executed on the Solana blockchain and cannot be
+          undone.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>4. Fees and network expenses</h2>
+        <p>
+          Platform service fees are fixed at 0.05 SOL for Standard SPL and
+          0.10 SOL for Token-2022. Solana network transaction fees and required
+          rent-exempt account balances are separate and paid directly to the
+          network. Creating a token does not include liquidity, market value,
+          exchange listings, or audits.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>5. Uploaded content &amp; IPFS</h2>
+        <p>
+          When you upload a token logo or metadata JSON to Pinata (IPFS), you
+          confirm you have the right to publish that content. Because IPFS is
+          designed for public content-addressed storage, uploaded files may
+          remain publicly accessible.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>6. Contact</h2>
+        <p>
+          Questions about these terms can be sent through our{' '}
+          <a href="/contact/">contact page</a> or by emailing{' '}
+          <a href="mailto:support@solanatokenmaker.com">support@solanatokenmaker.com</a>.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue browsing" />
+</Base>

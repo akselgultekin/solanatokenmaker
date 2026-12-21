@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/legal.css';
+
+const title = 'Privacy Policy | Solana Token Maker';
+const description =
+  'How Solana Token Maker handles local drafts, IPFS uploads, contact form submissions, and basic deployment records.';
+---
+
+<Base title={title} description={description}>
+  <SiteHeader active="privacy" />
+
+  <main id="main" class="legal-page container">
+    <nav class="legal-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Privacy Policy</span>
+    </nav>
+
+    <header class="legal-header">
+      <span class="eyebrow">
+        <span class="status-dot"></span> DATA &amp; PRIVACY
+      </span>
+      <h1>Privacy Policy</h1>
+      <p class="legal-lead">
+        We keep data collection minimal, never ask for private keys or seed
+        phrases, and only store what is needed to operate the service.
+      </p>
+      <p class="legal-meta">Last updated · December 2026</p>
+    </header>
+
+    <div class="legal-notice">
+      <Icon name="info" size={20} />
+      <p>
+        We do not sell personal data or run third-party advertising trackers.
+        Information sent through our contact form or IPFS upload tool is used
+        solely to provide support and host your token assets.
+      </p>
+    </div>
+
+    <div class="legal-body">
+      <section class="legal-section">
+        <h2>1. Local drafts &amp; browser storage</h2>
+        <ul>
+          <li>
+            Token studio drafts are stored in your browser’s{' '}
+            <code>localStorage</code> and can be cleared anytime with the Reset
+            button.
+          </li>
+          <li>
+            Your theme preference (light/dark) is stored locally in your
+            browser.
+          </li>
+          <li>
+            Exported JSON configuration files are downloaded directly to your
+            device.
+          </li>
+        </ul>
+      </section>
+
+      <section class="legal-section">
+        <h2>2. IPFS uploads (Pinata)</h2>
+        <p>
+          When you choose to upload a token logo and metadata JSON, those files
+          are sent through our server endpoint to Pinata (IPFS) and assigned a
+          public content identifier (CID). Do not upload private or sensitive
+          images or documents.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>3. Wallet security &amp; RPC queries</h2>
+        <p>
+          Wallet connections happen directly between your browser extension
+          (Phantom, Solflare, Backpack) and the site. We never collect or ask
+          for seed phrases or private keys. Live fee and rent estimates query
+          the selected public Solana RPC endpoint (Devnet or Mainnet).
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>4. Deployment records</h2>
+        <p>
+          For operational reporting, completed token deployments record the
+          public mint address, token name and symbol, package (Standard SPL or
+          Token-2022), service fee paid, network, status, and approximate
+          two-letter country code provided by Cloudflare.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>5. Contact form submissions</h2>
+        <p>
+          When you submit the <a href="/contact/">contact form</a>, we store
+          your name, email address, topic, message, and Cloudflare country code
+          in our database solely so we can respond to your inquiry. You can
+          request deletion by emailing{' '}
+          <a href="mailto:support@solanatokenmaker.com">support@solanatokenmaker.com</a>.
+        </p>
+      </section>
+
+      <section class="legal-section">
+        <h2>6. Fonts &amp; tracking</h2>
+        <p>
+          All web fonts are self-hosted. This site does not load third-party
+          advertising pixels or external font CDNs.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue browsing" />
+</Base>

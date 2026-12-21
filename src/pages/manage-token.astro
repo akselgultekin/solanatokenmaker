@@ -1,0 +1,450 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WalletDialog from '../components/WalletDialog.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/manage.css';
+
+const title = 'Manage Solana Token — Authorities, Mint, Burn & Metadata | Solana Token Maker';
+const description =
+  'Inspect any SPL or Token-2022 mint on Devnet or Mainnet, check mint and freeze authorities, and prepare supply, burn, freeze, or metadata updates.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Solana Token Manager',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  description,
+  url: new URL('/manage-token/', Astro.site).toString(),
+};
+---
+
+<Base title={title} description={description} schema={schema}>
+  <SiteHeader active="manage" />
+
+  <main id="main" class="manage-page container">
+    <nav class="manage-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Manage token</span>
+    </nav>
+
+    <header class="manage-header">
+      <span class="eyebrow">
+        <span class="status-dot"></span> ON-CHAIN INSPECTOR &amp; CONTROLS
+      </span>
+      <h1>
+        Manage your <span class="heading-accent">token.</span>
+      </h1>
+      <p class="manage-lead">
+        Enter any Solana mint address to read live supply, token standard, and
+        authority permissions from Devnet or Mainnet before running updates.
+      </p>
+    </header>
+
+    <section class="manage-lookup-card" aria-label="Load token mint">
+      <form id="manage-lookup-form" class="manage-lookup-row" novalidate>
+        <div class="manage-field">
+          <label for="mint-address-input">Token mint address</label>
+          <input
+            id="mint-address-input"
+            class="mono"
+            type="text"
+            maxlength="44"
+            placeholder="Paste SPL or Token-2022 mint public address"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <div class="manage-field">
+          <label for="manage-network">Network</label>
+          <select id="manage-network">
+            <option value="devnet">Devnet (Testnet)</option>
+            <option value="mainnet">Mainnet</option>
+          </select>
+        </div>
+        <button type="submit" id="manage-load-btn" class="button button-dark">
+          Inspect mint <Icon name="arrow" size={17} />
+        </button>
+      </form>
+      <p id="manage-lookup-status" class="manage-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="manage-overview" class="manage-overview" hidden aria-label="Token mint summary">
+      <article class="manage-stat">
+        <span class="manage-stat-label">Standard</span>
+        <span id="stat-program" class="manage-stat-value">—</span>
+        <span id="stat-decimals" class="manage-stat-sub is-muted">—</span>
+      </article>
+      <article class="manage-stat">
+        <span class="manage-stat-label">Current Supply</span>
+        <span id="stat-supply" class="manage-stat-value">—</span>
+        <span id="stat-raw-supply" class="manage-stat-sub is-muted">—</span>
+      </article>
+      <article class="manage-stat">
+        <span class="manage-stat-label">Mint Authority</span>
+        <span id="stat-mint-auth" class="manage-stat-value">—</span>
+        <span id="stat-mint-match" class="manage-stat-sub is-muted"></span>
+      </article>
+      <article class="manage-stat">
+        <span class="manage-stat-label">Freeze Authority</span>
+        <span id="stat-freeze-auth" class="manage-stat-value">—</span>
+        <span id="stat-freeze-match" class="manage-stat-sub is-muted"></span>
+      </article>
+    </section>
+
+    <div class="manage-workspace">
+      <nav class="manage-tabs" aria-label="Token management actions">
+        <button type="button" class="manage-tab is-active" data-manage-tab="mint">
+          <span>Mint supply</span>
+          <Icon name="chevron" size={15} />
+        </button>
+        <button type="button" class="manage-tab" data-manage-tab="revoke">
+          <span>Revoke authorities</span>
+          <Icon name="chevron" size={15} />
+        </button>
+        <button type="button" class="manage-tab" data-manage-tab="burn">
+          <span>Burn tokens</span>
+          <Icon name="chevron" size={15} />
+        </button>
+        <button type="button" class="manage-tab" data-manage-tab="freeze">
+          <span>Freeze / thaw</span>
+          <Icon name="chevron" size={15} />
+        </button>
+        <button type="button" class="manage-tab" data-manage-tab="metadata">
+          <span>Update metadata</span>
+          <Icon name="chevron" size={15} />
+        </button>
+      </nav>
+
+      <div>
+        <section id="tab-mint" class="manage-card" aria-labelledby="tab-mint-title">
+          <h2 id="tab-mint-title">Mint additional supply</h2>
+          <p class="manage-card-desc">
+            Create more tokens and deliver them to your connected wallet or a
+            specified recipient address. Requires an active Mint Authority.
+          </p>
+          <div class="manage-form-grid">
+            <div class="manage-field">
+              <label for="mint-amount">Amount to mint (whole tokens)</label>
+              <input id="mint-amount" type="number" min="1" step="any" placeholder="e.g. 100000" />
+            </div>
+            <div class="manage-field">
+              <label for="mint-recipient">Recipient wallet address</label>
+              <input id="mint-recipient" class="mono" type="text" maxlength="44" placeholder="Leave blank for connected wallet" />
+            </div>
+            <div>
+              <button type="button" class="button button-dark" data-action-preview="Mint additional supply">
+                Prepare mint transaction <Icon name="arrow" size={17} />
+              </button>
+            </div>
+          </div>
+          <p class="manage-action-note" data-action-feedback="mint"></p>
+        </section>
+
+        <section id="tab-revoke" class="manage-card" hidden aria-labelledby="tab-revoke-title">
+          <h2 id="tab-revoke-title">Revoke authorities</h2>
+          <p class="manage-card-desc">
+            Permanently remove administrative permissions so holders can verify
+            supply limits and account rules directly on-chain.
+          </p>
+          <div class="manage-warning">
+            <Icon name="info" size={18} />
+            <p>
+              <strong>Irreversible on Solana.</strong> Once an authority is
+              revoked, no wallet—including yours—can restore it later. Always
+              test on Devnet first.
+            </p>
+          </div>
+          <div class="manage-revoke-list">
+            <div class="manage-revoke-row">
+              <div>
+                <strong>Mint authority</strong>
+                <small>Prevents creating any additional tokens forever.</small>
+              </div>
+              <button type="button" class="manage-pill-btn" data-action-preview="Revoke Mint Authority">
+                Revoke mint
+              </button>
+            </div>
+            <div class="manage-revoke-row">
+              <div>
+                <strong>Freeze authority</strong>
+                <small>Prevents freezing or thawing holder token accounts.</small>
+              </div>
+              <button type="button" class="manage-pill-btn" data-action-preview="Revoke Freeze Authority">
+                Revoke freeze
+              </button>
+            </div>
+            <div class="manage-revoke-row">
+              <div>
+                <strong>Metadata update authority</strong>
+                <small>Locks the on-chain metadata record as immutable.</small>
+              </div>
+              <button type="button" class="manage-pill-btn" data-action-preview="Revoke Update Authority">
+                Make immutable
+              </button>
+            </div>
+          </div>
+          <p class="manage-action-note" data-action-feedback="revoke"></p>
+        </section>
+
+        <section id="tab-burn" class="manage-card" hidden aria-labelledby="tab-burn-title">
+          <h2 id="tab-burn-title">Burn tokens</h2>
+          <p class="manage-card-desc">
+            Permanently destroy tokens held by your connected wallet to reduce
+            circulating supply.
+          </p>
+          <div class="manage-form-grid">
+            <div class="manage-field">
+              <label for="burn-amount">Amount to burn</label>
+              <input id="burn-amount" type="number" min="0.000001" step="any" placeholder="e.g. 5000" />
+            </div>
+            <div>
+              <button type="button" class="button button-dark" data-action-preview="Burn tokens">
+                Prepare burn transaction <Icon name="arrow" size={17} />
+              </button>
+            </div>
+          </div>
+          <p class="manage-action-note" data-action-feedback="burn"></p>
+        </section>
+
+        <section id="tab-freeze" class="manage-card" hidden aria-labelledby="tab-freeze-title">
+          <h2 id="tab-freeze-title">Freeze or thaw account</h2>
+          <p class="manage-card-desc">
+            Restrict or restore transfers for a specific holder’s token account.
+            Requires an active Freeze Authority.
+          </p>
+          <div class="manage-form-grid">
+            <div class="manage-field">
+              <label for="freeze-account">Target holder token account address</label>
+              <input id="freeze-account" class="mono" type="text" maxlength="44" placeholder="Paste associated token account address" />
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" class="manage-pill-btn" data-action-preview="Freeze account">
+                Freeze account
+              </button>
+              <button type="button" class="manage-pill-btn" data-action-preview="Thaw account">
+                Thaw account
+              </button>
+            </div>
+          </div>
+          <p class="manage-action-note" data-action-feedback="freeze"></p>
+        </section>
+
+        <section id="tab-metadata" class="manage-card" hidden aria-labelledby="tab-metadata-title">
+          <h2 id="tab-metadata-title">Update token metadata</h2>
+          <p class="manage-card-desc">
+            Update the off-chain JSON URI linked to your token (name, symbol,
+            logo, description, and links). Requires an active Metadata Update
+            Authority.
+          </p>
+          <div class="manage-form-grid">
+            <div class="manage-field">
+              <label for="new-metadata-uri">New metadata URI (IPFS / HTTPS)</label>
+              <input id="new-metadata-uri" class="mono" type="url" placeholder="ipfs://CID or https://..." />
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="button button-dark" data-action-preview="Update metadata URI">
+                Prepare metadata update <Icon name="arrow" size={17} />
+              </button>
+              <a class="text-link" href="/tools/metadata-generator/">
+                Build JSON metadata <Icon name="diagonal" size={15} />
+              </a>
+            </div>
+          </div>
+          <p class="manage-action-note" data-action-feedback="metadata"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+  <WalletDialog buttonText="Continue managing" />
+
+  <script>
+    import { getWalletState, onWalletChange, shortenAddress, type SolanaNetwork } from '../lib/wallet';
+
+    const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+    const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+    const RPC_HOSTS: Record<SolanaNetwork, string> = {
+      devnet: 'api.devnet.solana.com',
+      mainnet: 'api.mainnet-beta.solana.com',
+    };
+
+    const form = document.querySelector<HTMLFormElement>('#manage-lookup-form');
+    const mintInput = document.querySelector<HTMLInputElement>('#mint-address-input');
+    const networkSelect = document.querySelector<HTMLSelectElement>('#manage-network');
+    const statusEl = document.querySelector<HTMLElement>('#manage-lookup-status');
+    const overviewEl = document.querySelector<HTMLElement>('#manage-overview');
+    const loadBtn = document.querySelector<HTMLButtonElement>('#manage-load-btn');
+
+    let loadedMintAuthority: string | null = null;
+    let loadedFreezeAuthority: string | null = null;
+
+    const setStatus = (text: string, isError = false) => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.toggle('is-error', isError);
+    };
+
+    const updateAuthorityMatches = () => {
+      const wallet = getWalletState()?.address ?? null;
+      const mintMatch = document.querySelector<HTMLElement>('#stat-mint-match');
+      const freezeMatch = document.querySelector<HTMLElement>('#stat-freeze-match');
+
+      if (mintMatch) {
+        if (!loadedMintAuthority) {
+          mintMatch.textContent = 'Permanently disabled';
+          mintMatch.classList.add('is-muted');
+        } else if (wallet && wallet === loadedMintAuthority) {
+          mintMatch.textContent = 'You hold this authority';
+          mintMatch.classList.remove('is-muted');
+        } else {
+          mintMatch.textContent = wallet ? 'Controlled by another wallet' : 'Connect wallet to verify';
+          mintMatch.classList.add('is-muted');
+        }
+      }
+
+      if (freezeMatch) {
+        if (!loadedFreezeAuthority) {
+          freezeMatch.textContent = 'Permanently disabled';
+          freezeMatch.classList.add('is-muted');
+        } else if (wallet && wallet === loadedFreezeAuthority) {
+          freezeMatch.textContent = 'You hold this authority';
+          freezeMatch.classList.remove('is-muted');
+        } else {
+          freezeMatch.textContent = wallet ? 'Controlled by another wallet' : 'Connect wallet to verify';
+          freezeMatch.classList.add('is-muted');
+        }
+      }
+    };
+
+    onWalletChange(() => updateAuthorityMatches());
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const mint = mintInput?.value.trim() || '';
+      const network: SolanaNetwork = networkSelect?.value === 'mainnet' ? 'mainnet' : 'devnet';
+      if (!BASE58_RE.test(mint)) {
+        setStatus('Please enter a valid Solana mint address (Base58, 32–44 characters).', true);
+        return;
+      }
+
+      setStatus(`Reading mint account from Solana ${network}...`);
+      if (loadBtn) loadBtn.disabled = true;
+
+      try {
+        const endpoint = ['https:', '', RPC_HOSTS[network]].join('/');
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'getAccountInfo',
+            params: [mint, { encoding: 'jsonParsed' }],
+          }),
+        });
+        const payload = (await res.json()) as {
+          result?: {
+            value?: {
+              owner?: string;
+              data?: {
+                parsed?: {
+                  type?: string;
+                  info?: {
+                    decimals?: number;
+                    supply?: string;
+                    mintAuthority?: string | null;
+                    freezeAuthority?: string | null;
+                  };
+                };
+              };
+            } | null;
+          };
+          error?: { message?: string };
+        };
+
+        if (payload.error) {
+          throw new Error(payload.error.message || 'RPC error');
+        }
+        const value = payload.result?.value;
+        if (!value) {
+          setStatus(`Mint account not found on Solana ${network}. Try switching networks.`, true);
+          if (overviewEl) overviewEl.hidden = true;
+          return;
+        }
+        const parsed = value.data?.parsed;
+        if (parsed?.type !== 'mint' || !parsed.info) {
+          setStatus('This address exists on-chain, but it is not an SPL or Token-2022 mint.', true);
+          if (overviewEl) overviewEl.hidden = true;
+          return;
+        }
+
+        const info = parsed.info;
+        const decimals = Number(info.decimals ?? 0);
+        const rawSupply = BigInt(info.supply ?? '0');
+        const divisor = 10n ** BigInt(decimals);
+        const wholePart = (rawSupply / divisor).toLocaleString('en-US');
+        const fracRaw = (rawSupply % divisor).toString().padStart(decimals, '0').replace(/0+$/, '');
+        const displaySupply = fracRaw ? `${wholePart}.${fracRaw}` : wholePart;
+
+        loadedMintAuthority = info.mintAuthority ?? null;
+        loadedFreezeAuthority = info.freezeAuthority ?? null;
+
+        document.querySelector('#stat-program')!.textContent =
+          value.owner === TOKEN_2022_PROGRAM ? 'Token-2022' : 'Standard SPL';
+        document.querySelector('#stat-decimals')!.textContent = `${decimals} decimals`;
+        document.querySelector('#stat-supply')!.textContent = displaySupply;
+        document.querySelector('#stat-raw-supply')!.textContent = `${rawSupply.toString()} raw units`;
+        document.querySelector('#stat-mint-auth')!.textContent =
+          loadedMintAuthority ? shortenAddress(loadedMintAuthority) : 'Revoked';
+        document.querySelector('#stat-freeze-auth')!.textContent =
+          loadedFreezeAuthority ? shortenAddress(loadedFreezeAuthority) : 'Revoked';
+
+        updateAuthorityMatches();
+        if (overviewEl) overviewEl.hidden = false;
+        setStatus(`Loaded mint details from Solana ${network}.`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to reach Solana RPC.';
+        setStatus(`Lookup failed: ${msg}`, true);
+      } finally {
+        if (loadBtn) loadBtn.disabled = false;
+      }
+    });
+
+    // Tab switching
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-manage-tab]');
+    const panels = ['mint', 'revoke', 'burn', 'freeze', 'metadata'];
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.manageTab;
+        tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        panels.forEach((name) => {
+          const panel = document.querySelector<HTMLElement>(`#tab-${name}`);
+          if (panel) panel.hidden = name !== target;
+        });
+      });
+    });
+
+    // Honest signing readiness feedback until Devnet tx builder is enabled
+    document.querySelectorAll<HTMLButtonElement>('[data-action-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const actionName = btn.dataset.actionPreview || 'This action';
+        const section = btn.closest('section');
+        const note = section?.querySelector<HTMLElement>('[data-action-feedback]');
+        const wallet = getWalletState();
+        if (!note) return;
+        if (!wallet) {
+          note.textContent = `Connect your wallet first to prepare "${actionName}".`;
+          return;
+        }
+        note.textContent =
+          `Ready for Devnet integration: "${actionName}" transaction signing for ${shortenAddress(wallet.address)} will activate once the on-chain SPL transaction builder is enabled.`;
+      });
+    });
+  </script>
+</Base>
