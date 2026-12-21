@@ -1,16 +1,10 @@
-name = "solana-token-maker"
+name = "solanatokenmaker"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "dist"
 
-# After creating your D1 database with:
-#   npx wrangler d1 create solana-token-maker-db
-# replace the database_id below with the real UUID returned by Wrangler.
-[[d1_databases]]
-binding = "DB"
-database_name = "solana-token-maker-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-
-# Configure these secrets in Cloudflare Pages Dashboard -> Settings -> Environment Variables:
-#   ADMIN_TOKEN        (long random string for /admin/ login)
-#   PINATA_JWT         (Pinata API JWT with pinFileToIPFS + pinJSONToIPFS permissions)
-#   PINATA_GATEWAY     (optional custom gateway hostname, e.g. gateway.pinata.cloud)
+# Bindings & secrets are configured directly in the Cloudflare Dashboard:
+#   Settings -> Bindings -> Add D1 database (Variable name: DB)
+#   Settings -> Variables and Secrets:
+#     ADMIN_TOKEN        (long random string for /admin/ login)
+#     PINATA_JWT         (Pinata API JWT with pinFileToIPFS + pinJSONToIPFS permissions)
+#     PINATA_GATEWAY     (optional custom gateway hostname, e.g. gateway.pinata.cloud)
