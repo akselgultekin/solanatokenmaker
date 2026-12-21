@@ -950,3 +950,41 @@ body {
   color: var(--muted);
   line-height: 1.45;
 }
+/* High-contrast Light mode overrides for Final Configuration Review dialog */
+:root[data-theme='light'] .review-dialog,
+:root[data-theme='light'] .review-dialog-header,
+:root[data-theme='light'] .review-dialog-content,
+:root[data-theme='light'] .review-dialog-footer {
+  background: #ffffff !important;
+  color: #0e1018 !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme='light'] .review-dialog .close-dialog {
+  color: #0e1018 !important;
+}
+:root[data-theme='light'] .review-dialog .review-card {
+  background: #ffffff !important;
+  color: #0e1018 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+:root[data-theme='light'] .review-dialog .review-block-heading h3,
+:root[data-theme='light'] .review-dialog .review-block dt,
+:root[data-theme='light'] .review-dialog .review-block dd,
+:root[data-theme='light'] .review-dialog .creator-review-end,
+:root[data-theme='light'] .review-dialog .creator-review-end p,
+:root[data-theme='light'] .review-dialog .creator-review-end strong {
+  color: #141724 !important;
+}
+:root[data-theme='light'] .review-dialog .review-block-heading button {
+  color: var(--purple) !important;
+}
+:root[data-theme='light'] .review-dialog .review-considerations {
+  background: var(--purple-soft) !important;
+  border: 1px solid var(--purple-border) !important;
+  color: #26124d !important;
+}
+:root[data-theme='light'] .review-dialog .review-considerations h3,
+:root[data-theme='light'] .review-dialog .review-considerations li {
+  color: #26124d !important;
+}
