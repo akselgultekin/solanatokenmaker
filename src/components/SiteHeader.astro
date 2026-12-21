@@ -34,9 +34,6 @@ const { active, showWallet = true } = Astro.props;
     <a href="/manage-token/" aria-current={active === 'manage' ? 'page' : undefined}>
       Manage
     </a>
-    <a href="/manage-token/" aria-current={active === 'manage' ? 'page' : undefined}>
-      Manage token
-    </a>
     <a href="/features/" aria-current={active === 'features' ? 'page' : undefined}>
       Features
     </a>
@@ -100,6 +97,9 @@ const { active, showWallet = true } = Astro.props;
       aria-current={active === 'create' ? 'page' : undefined}
     >
       Create token <Icon name="arrow" size={17} />
+    </a>
+    <a href="/manage-token/" aria-current={active === 'manage' ? 'page' : undefined}>
+      Manage token
     </a>
     <a href="/features/" aria-current={active === 'features' ? 'page' : undefined}>
       Features
