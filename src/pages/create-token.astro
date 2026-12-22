@@ -909,74 +909,6 @@ const authorityRows = [
           </div>
         </div>
       </section>
-      <section
-        id="deploy-success-panel"
-        class="deploy-success"
-        aria-labelledby="deploy-success-title"
-        hidden
-      >
-        <div class="deploy-success-icon" aria-hidden="true">
-          <Icon name="check" size={32} />
-        </div>
-        <span id="deploy-success-badge" class="deploy-success-badge">
-          DEPLOYED ON DEVNET
-        </span>
-        <h2 id="deploy-success-title">Your token is live.</h2>
-        <p id="deploy-success-subtitle" class="deploy-success-subtitle"></p>
-
-        <dl class="deploy-success-details">
-          <div>
-            <dt>Mint address</dt>
-            <dd class="deploy-mint-row">
-              <code id="deploy-success-mint"></code>
-              <button type="button" id="deploy-copy-mint" class="deploy-copy-btn">
-                Copy
-              </button>
-            </dd>
-          </div>
-          <div>
-            <dt>Transaction</dt>
-            <dd>
-              <a
-                id="deploy-success-tx"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View on Solana Explorer
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Network</dt>
-            <dd id="deploy-success-network">—</dd>
-          </div>
-          <div>
-            <dt>Standard</dt>
-            <dd id="deploy-success-standard">—</dd>
-          </div>
-          <div>
-            <dt>Initial supply</dt>
-            <dd id="deploy-success-supply">—</dd>
-          </div>
-        </dl>
-
-        <div class="deploy-success-actions">
-          <a id="deploy-success-manage" class="button button-dark" href="/manage-token/">
-            Manage token <Icon name="arrow" size={18} />
-          </a>
-          <a
-            id="deploy-success-explorer"
-            class="creator-secondary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View on Explorer <Icon name="diagonal" size={15} />
-          </a>
-          <button type="button" id="deploy-create-another" class="creator-secondary">
-            Done
-          </button>
-        </div>
-      </section>
     </div>
     <div
       id="review-status"
@@ -1003,6 +935,82 @@ const authorityRows = [
         Create token on-chain <Icon name="arrow" size={19} />
       </button>
     </div>
+  </dialog>
+  <dialog
+    id="deploy-success-dialog"
+    class="deploy-success-dialog"
+    aria-labelledby="deploy-success-title"
+  >
+    <div class="dialog-heading">
+      <span id="deploy-success-badge" class="deploy-success-badge">
+        DEPLOYED ON DEVNET
+      </span>
+      <button
+        type="button"
+        class="close-dialog"
+        aria-label="Close deployment summary"
+      >
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="deploy-success-icon" aria-hidden="true">
+      <Icon name="check" size={32} />
+    </div>
+    <h2 id="deploy-success-title">Your token is live.</h2>
+    <p id="deploy-success-subtitle" class="deploy-success-subtitle"></p>
+
+    <div class="deploy-mint-box">
+      <span class="deploy-mint-label">MINT ADDRESS</span>
+      <code id="deploy-success-mint"></code>
+    </div>
+
+    <dl class="deploy-success-meta">
+      <div>
+        <dt>Network</dt>
+        <dd id="deploy-success-network">—</dd>
+      </div>
+      <div>
+        <dt>Standard</dt>
+        <dd id="deploy-success-standard">—</dd>
+      </div>
+      <div>
+        <dt>Initial supply</dt>
+        <dd id="deploy-success-supply">—</dd>
+      </div>
+    </dl>
+
+    <div class="deploy-action-grid">
+      <a id="deploy-success-manage" class="button button-dark" href="/manage-token/">
+        Manage token <Icon name="arrow" size={17} />
+      </a>
+      <button type="button" id="deploy-add-wallet" class="deploy-btn-outline">
+        <Icon name="wallet" size={17} /> <span>Add to wallet</span>
+      </button>
+      <button type="button" id="deploy-copy-mint" class="deploy-btn-outline">
+        <Icon name="check" size={17} /> <span>Copy mint address</span>
+      </button>
+      <a
+        id="deploy-success-tx"
+        class="deploy-btn-outline"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View transaction <Icon name="diagonal" size={15} />
+      </a>
+      <a
+        id="deploy-success-explorer"
+        class="deploy-btn-outline"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View mint on Explorer <Icon name="diagonal" size={15} />
+      </a>
+      <button type="button" id="deploy-create-another" class="deploy-btn-subtle close-dialog">
+        Done
+      </button>
+    </div>
+
+    <p id="deploy-wallet-note" class="deploy-wallet-note" role="status" aria-live="polite" hidden></p>
   </dialog>
   <WalletDialog buttonText="Continue configuring" />
   <dialog id="reset-dialog" aria-labelledby="reset-title">
