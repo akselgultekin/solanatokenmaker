@@ -62,8 +62,8 @@ const schema = {
         <div class="manage-field">
           <label for="manage-network">Network</label>
           <select id="manage-network">
+            <option value="mainnet" selected>Mainnet</option>
             <option value="devnet">Devnet (Testnet)</option>
-            <option value="mainnet">Mainnet</option>
           </select>
         </div>
         <button type="submit" id="manage-load-btn" class="button button-dark">
@@ -633,7 +633,7 @@ const schema = {
     let loadedMint: string | null = null;
     let loadedProgram: 'spl' | 'token2022' = 'spl';
     let loadedDecimals = 9;
-    let loadedNetwork: SolanaNetwork = 'devnet';
+    let loadedNetwork: SolanaNetwork = 'mainnet';
     let loadedMintAuthority: string | null = null;
     let loadedFreezeAuthority: string | null = null;
 
@@ -905,7 +905,7 @@ const schema = {
     // Auto-load mint from URL query params (e.g. /manage-token/?mint=...&network=devnet)
     const params = new URLSearchParams(window.location.search);
     const paramMint = params.get('mint')?.trim() || '';
-    const paramNet: SolanaNetwork = params.get('network') === 'mainnet' ? 'mainnet' : 'devnet';
+    const paramNet: SolanaNetwork = params.get('network') === 'devnet' ? 'devnet' : 'mainnet';
     if (paramMint && mintInput && networkSelect) {
       mintInput.value = paramMint;
       networkSelect.value = paramNet;
