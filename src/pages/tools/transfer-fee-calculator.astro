@@ -1,0 +1,280 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/tools.css';
+
+const title = 'Token-2022 Transfer Fee Calculator (Basis Points & Cap) | Solana Token Maker';
+const description =
+  'Calculate Solana Token-2022 transfer fees, basis points (bps), maximum fee caps, net amount received, and projected daily or monthly fee revenue.';
+const pageUrl = new URL('/tools/transfer-fee-calculator/', Astro.site).toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Token-2022 Transfer Fee Calculator',
+  url: pageUrl,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  description,
+};
+---
+
+<Base title={title} description={description} schema={schema}>
+  <SiteHeader active="tools" />
+
+  <main id="main" class="tools-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span>Tools</span>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Transfer fee calculator</span>
+    </nav>
+
+    <section class="tools-hero" aria-labelledby="fee-calc-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> FREE SOLANA MICRO-TOOL
+      </span>
+      <h1 id="fee-calc-title">
+        Token-2022 transfer
+        <br /> <span class="heading-accent">fee calculator.</span>
+      </h1>
+      <p class="tools-lead">
+        Estimate exact basis points, withheld fees per transfer, maximum fee
+        caps, and recipient net amounts before launching a Token-2022 mint with
+        the Transfer Fee extension.
+      </p>
+      <div class="tools-switcher" role="navigation" aria-label="Micro-tools">
+        <a href="/tools/supply-calculator/">Supply calculator</a>
+        <a href="/tools/metadata-generator/">Metadata JSON generator</a>
+        <a href="/tools/transfer-fee-calculator/" aria-current="page">
+          Transfer fee calculator
+        </a>
+      </div>
+    </section>
+
+    <section class="tool-grid" aria-label="Transfer fee calculator workspace">
+      <div class="tool-card">
+        <h2>Transfer fee settings</h2>
+
+        <div class="tool-field">
+          <label for="tf-amount">
+            Transfer amount
+            <small>tokens</small>
+          </label>
+          <input
+            id="tf-amount"
+            type="text"
+            inputmode="decimal"
+            value="10000"
+            autocomplete="off"
+          />
+          <div class="tool-presets" aria-label="Common transfer amounts">
+            <button type="button" data-tf-amount="1000">1,000</button>
+            <button type="button" data-tf-amount="10000">10,000</button>
+            <button type="button" data-tf-amount="100000">100,000</button>
+            <button type="button" data-tf-amount="1000000">1M</button>
+          </div>
+        </div>
+
+        <div class="tool-field">
+          <label for="tf-rate">
+            Fee rate (%)
+            <small id="tf-bps-inline">100 bps</small>
+          </label>
+          <input
+            id="tf-rate"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            value="1"
+          />
+          <div class="tool-presets" aria-label="Common fee rates">
+            <button type="button" data-tf-rate="0.5">0.5%</button>
+            <button type="button" data-tf-rate="1">1%</button>
+            <button type="button" data-tf-rate="2.5">2.5%</button>
+            <button type="button" data-tf-rate="5">5%</button>
+          </div>
+        </div>
+
+        <div class="tool-field">
+          <label for="tf-cap">
+            Max fee cap per transfer
+            <small>0 = no practical cap</small>
+          </label>
+          <input
+            id="tf-cap"
+            type="text"
+            inputmode="decimal"
+            value="500"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="tool-field">
+          <label for="tf-volume">
+            Estimated daily transfer volume
+            <small>tokens / day</small>
+          </label>
+          <input
+            id="tf-volume"
+            type="text"
+            inputmode="decimal"
+            value="1000000"
+            autocomplete="off"
+          />
+        </div>
+
+        <div id="tf-status" class="tool-status" role="status">
+          Enter your transfer settings to see withheld fees and basis points.
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <h2>Calculated breakdown</h2>
+        <dl class="tool-result-list">
+          <div class="tool-result-item">
+            <dt>On-chain fee rate (basis points)</dt>
+            <dd id="tf-out-bps">100 bps</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Fee withheld per transfer</dt>
+            <dd id="tf-out-fee">100 tokens</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Recipient receives (net)</dt>
+            <dd id="tf-out-net">9,900 tokens</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Effective fee on this transfer</dt>
+            <dd id="tf-out-effective">1.00%</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Projected daily fee (no cap)</dt>
+            <dd id="tf-out-daily">10,000 tokens / day</dd>
+          </div>
+          <div class="tool-result-item">
+            <dt>Projected 30-day fee (no cap)</dt>
+            <dd id="tf-out-monthly">300,000 tokens / month</dd>
+          </div>
+        </dl>
+        <p class="tool-copy-note" style="margin-top: 14px;">
+          Note: On Solana Token-2022, fees accumulate as withheld balances
+          inside recipient token accounts until your withdraw authority harvests
+          them.
+        </p>
+      </div>
+    </section>
+
+    <div class="tool-cta-bar">
+      <p>
+        <strong>Ready to launch with transfer fees?</strong> Token-2022 starts
+        at 0.10 SOL (+0.02 SOL per extension). Read our{' '}
+        <a
+          href="/guides/token-2022-transfer-fee-guide/"
+          style="text-decoration: underline; font-weight: 600;"
+        >
+          transfer fee guide
+        </a>{' '}
+        or open Token Studio now.
+      </p>
+      <a class="button button-dark" href="/create-token/?program=token-2022">
+        Launch Token-2022 <Icon name="arrow" size={18} />
+      </a>
+    </div>
+  </main>
+
+  <SiteFooter />
+  <WalletDialog buttonText="Continue calculating" />
+
+  <script>
+    const amountEl = document.querySelector<HTMLInputElement>('#tf-amount')!;
+    const rateEl = document.querySelector<HTMLInputElement>('#tf-rate')!;
+    const capEl = document.querySelector<HTMLInputElement>('#tf-cap')!;
+    const volumeEl = document.querySelector<HTMLInputElement>('#tf-volume')!;
+    const bpsInline = document.querySelector<HTMLElement>('#tf-bps-inline')!;
+    const statusEl = document.querySelector<HTMLElement>('#tf-status')!;
+
+    const outBps = document.querySelector<HTMLElement>('#tf-out-bps')!;
+    const outFee = document.querySelector<HTMLElement>('#tf-out-fee')!;
+    const outNet = document.querySelector<HTMLElement>('#tf-out-net')!;
+    const outEffective = document.querySelector<HTMLElement>('#tf-out-effective')!;
+    const outDaily = document.querySelector<HTMLElement>('#tf-out-daily')!;
+    const outMonthly = document.querySelector<HTMLElement>('#tf-out-monthly')!;
+
+    const fmt = (n: number, maxFrac = 4) =>
+      n.toLocaleString('en-US', { maximumFractionDigits: maxFrac });
+
+    const parseNum = (raw: string) => {
+      const cleaned = raw.trim().replace(/,/g, '');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    };
+
+    function update() {
+      const amount = parseNum(amountEl.value);
+      const rate = Number(rateEl.value);
+      const cap = parseNum(capEl.value);
+      const volume = parseNum(volumeEl.value);
+
+      if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(rate) || rate < 0 || rate > 100) {
+        statusEl.textContent = 'Enter a valid non-negative transfer amount and a fee rate between 0% and 100%.';
+        statusEl.classList.add('is-error');
+        outBps.textContent = '—';
+        outFee.textContent = '—';
+        outNet.textContent = '—';
+        outEffective.textContent = '—';
+        outDaily.textContent = '—';
+        outMonthly.textContent = '—';
+        return;
+      }
+
+      const bps = Math.round(rate * 100);
+      const rawFee = (amount * bps) / 10000;
+      const capActive = Number.isFinite(cap) && cap > 0 && rawFee > cap;
+      const fee = capActive ? cap : rawFee;
+      const net = Math.max(0, amount - fee);
+      const effectivePct = amount > 0 ? (fee / amount) * 100 : 0;
+
+      bpsInline.textContent = `${bps} bps`;
+      outBps.textContent = `${bps} bps`;
+      outFee.textContent = `${fmt(fee)} tokens`;
+      outNet.textContent = `${fmt(net)} tokens`;
+      outEffective.textContent = `${effectivePct.toFixed(2)}%`;
+
+      if (Number.isFinite(volume) && volume >= 0) {
+        const dailyFee = (volume * bps) / 10000;
+        outDaily.textContent = `${fmt(dailyFee, 2)} tokens / day`;
+        outMonthly.textContent = `${fmt(dailyFee * 30, 2)} tokens / month`;
+      } else {
+        outDaily.textContent = '—';
+        outMonthly.textContent = '—';
+      }
+
+      statusEl.classList.remove('is-error');
+      statusEl.textContent = capActive
+        ? `Maximum fee cap applied (${fmt(cap)} tokens per transfer).`
+        : `Fee rate equals ${bps} basis points (100 bps = 1%).`;
+    }
+
+    [amountEl, rateEl, capEl, volumeEl].forEach((el) =>
+      el.addEventListener('input', update),
+    );
+    document.querySelectorAll<HTMLButtonElement>('[data-tf-amount]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        amountEl.value = btn.dataset.tfAmount ?? '';
+        update();
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-tf-rate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rateEl.value = btn.dataset.tfRate ?? '';
+        update();
+      });
+    });
+    update();
+  </script>
+</Base>

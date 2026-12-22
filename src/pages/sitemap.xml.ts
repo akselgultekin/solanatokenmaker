@@ -15,6 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     '/pricing/',
     '/tools/supply-calculator/',
     '/tools/metadata-generator/',
+    '/tools/transfer-fee-calculator/',
     '/guides/',
     ...guides.map((guide) => `/guides/${guide.slug}/`),
     '/contact/',
