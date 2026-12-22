@@ -239,6 +239,7 @@ export async function fetchLiveFeeEstimate(
   network: SolanaNetwork,
   program: 'spl' | 'token2022',
   walletAddress?: string | null,
+  serviceFeeOverride?: number,
 ): Promise<LiveFeeEstimate> {
   const [mintRentLamports, ataRentLamports, balanceRes] = await Promise.all([
     rpcCall<number>(network, 'getMinimumBalanceForRentExemption', [
@@ -252,7 +253,12 @@ export async function fetchLiveFeeEstimate(
       : Promise.resolve(null),
   ]);
 
-  const serviceFeeSol = program === 'token2022' ? 0.1 : 0.05;
+  const serviceFeeSol =
+    typeof serviceFeeOverride === 'number'
+      ? serviceFeeOverride
+      : program === 'token2022'
+        ? 0.1
+        : 0.05;
   const networkFeeSol = (BASE_TX_SIGNATURE_LAMPORTS * 2) / LAMPORTS_PER_SOL;
   const mintRentSol = mintRentLamports / LAMPORTS_PER_SOL;
   const ataRentSol = ataRentLamports / LAMPORTS_PER_SOL;

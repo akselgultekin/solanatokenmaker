@@ -45,6 +45,8 @@ import {
 } from './wallet';
 
 
+import { calculateServiceFee } from './pricing';
+
 export interface CreateTokenParams {
   network: SolanaNetwork;
   program: 'spl' | 'token2022';
@@ -55,6 +57,7 @@ export interface CreateTokenParams {
   revokeMint: boolean;
   revokeFreeze: boolean;
   revokeMetadataUpdate?: boolean;
+  extensionCount?: number;
   recipientAddress?: string | null;
   metadataUri?: string;
 }
@@ -315,7 +318,14 @@ export async function createTokenOnChain(
 
   let feeChargedSol = 0;
   if (treasuryRaw) {
-    feeChargedSol = params.program === 'token2022' ? 0.1 : 0.05;
+    const feeBreakdown = calculateServiceFee({
+      program: params.program,
+      revokeMint: params.revokeMint,
+      revokeFreeze: params.revokeFreeze,
+      revokeUpdate: isImmutable,
+      extensionCount: params.extensionCount ?? 0,
+    });
+    feeChargedSol = feeBreakdown.totalServiceFeeSol;
     tx.add(
       SystemProgram.transfer({
         fromPubkey: payer,

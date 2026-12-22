@@ -143,24 +143,24 @@ export const guides: Guide[] = [
     readTime: '3 MIN READ',
     title: 'How much does it cost to create a Solana token?',
     description:
-      'Break down the difference between our flat service fees (0.05 SOL SPL, 0.10 SOL Token-2022), network transaction fees, and required account balances.',
+      'Break down our base service fees (0.05 SOL SPL, 0.10 SOL Token-2022), optional add-ons (+0.01–0.02 SOL), Solana network fees, and account rent.',
     source: 'https://solana.com/docs/core/fees',
     sourceLabel: 'Solana transaction fee documentation',
     sections: [
       {
         id: 'three-cost-parts',
         heading: 'Three separate cost components',
-        text: 'Creating a token involves three distinct parts: the platform service fee, Solana network transaction fees, and the minimum SOL balance required to keep newly created accounts rent-exempt on-chain. Keeping these separate lets you see exactly what goes to the service and what stays on the Solana network.',
+        text: 'Creating a token involves three distinct parts: the platform service fee (base fee plus any optional add-ons you choose), Solana network transaction fees, and the minimum SOL balance required to keep newly created accounts rent-exempt on-chain. Keeping these separate lets you see exactly what goes to the service and what stays on the Solana network.',
       },
       {
         id: 'flat-service-fees',
-        heading: 'Flat service fees, no per-checkbox charges',
-        text: 'Our approved service fee is 0.05 SOL for Standard SPL and 0.10 SOL for Token-2022. Name, symbol, supply, decimals, logo/metadata setup, project links, and mint/freeze/update authority choices are included in the relevant package. We do not charge extra per checkbox or take a percentage of your token supply.',
+        heading: 'Low base fees + optional add-ons',
+        text: 'Our base service fee is 0.05 SOL for Standard SPL and 0.10 SOL for Token-2022, including name, symbol, supply, decimals, on-chain metadata, and IPFS logo setup. Optional authority revokes (mint, freeze, or immutable metadata) are +0.01 SOL each, and Token-2022 extensions are +0.02 SOL per extension. Post-launch actions on /manage-token/ carry a 0 SOL platform service fee—you only pay the Solana network fee.',
       },
       {
         id: 'network-and-rent',
-        heading: 'Network fees and account balances vary',
-        text: 'On Solana, every new account (such as the mint account, metadata account, and receiving token account) requires a minimum SOL balance based on its byte size. Adding Token-2022 extensions increases account size, which increases that required balance. Because this site is currently a local frontend preview, network fees and account balances are not estimated yet and are never shown as 0 SOL.',
+        heading: 'Network fees and account rent vary',
+        text: 'On Solana, every new account (such as the mint account, metadata account, and receiving token account) requires a minimum rent-exempt SOL balance based on its byte size. On Mainnet, that typically adds ~0.02 SOL for Standard SPL (~0.07 SOL estimated total with the base fee) or ~0.025 SOL for Token-2022 (~0.125 SOL estimated total). Exact network and rent figures are estimated live before you sign.',
       },
       {
         id: 'what-is-not-included',

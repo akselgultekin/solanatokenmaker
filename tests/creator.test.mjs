@@ -6,7 +6,39 @@ import {
   extensionIssues,
   U64_MAX,
 } from '../src/lib/creator.ts';
-import { TOKEN_PRICING, getPricingPreview } from '../src/lib/pricing.ts';
+import {
+  TOKEN_PRICING,
+  calculateServiceFee,
+  getPricingPreview,
+} from '../src/lib/pricing.ts';
+
+test('calculates base and add-on service fees without floating point drift', () => {
+  const splBase = calculateServiceFee({ program: 'spl' });
+  assert.equal(splBase.totalServiceFee, '0.05');
+  assert.equal(splBase.addonsFeeSol, 0);
+
+  const splAllRevokes = calculateServiceFee({
+    program: 'spl',
+    revokeMint: true,
+    revokeFreeze: true,
+    revokeUpdate: true,
+  });
+  assert.equal(splAllRevokes.totalServiceFee, '0.08');
+  assert.equal(splAllRevokes.items.length, 4);
+
+  const t22Extensions = calculateServiceFee({
+    program: 'token2022',
+    revokeMint: true,
+    extensionCount: 2,
+  });
+  assert.equal(t22Extensions.totalServiceFee, '0.15');
+
+  const splIgnoresExtensions = calculateServiceFee({
+    program: 'spl',
+    extensionCount: 3,
+  });
+  assert.equal(splIgnoresExtensions.totalServiceFee, '0.05');
+});
 
 test('converts fractional supply exactly without floating point rounding', () => {
   assert.equal(toBaseUnits('0.000000001', 9), 1n);

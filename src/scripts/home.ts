@@ -25,7 +25,7 @@ document
       setText('[data-program-badge]', selectedProgram === 'token-2022' ? '2022' : 'SPL');
       setText(
         '[data-program-fee]',
-        `Service fee: ${selectedProgram === 'token-2022' ? '0.10' : '0.05'} SOL`,
+        `Service fee: from ${selectedProgram === 'token-2022' ? '0.10' : '0.05'} SOL`,
       );
     });
   });

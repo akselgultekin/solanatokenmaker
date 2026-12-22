@@ -6,7 +6,7 @@ import {
   U64_MAX,
   DECIMALS_CHOICES,
 } from '../lib/creator';
-import { getPricingPreview } from '../lib/pricing';
+import { calculateServiceFee, getPricingPreview } from '../lib/pricing';
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const element = document.querySelector<T>(selector);
@@ -328,9 +328,19 @@ function authorityLabel(name: string) {
 }
 function update() {
   const program2022 = is2022();
-  const price = getPricingPreview(program2022 ? 'token2022' : 'spl');
-  text('[data-service-fee]', price.serviceFee);
-  text('[data-price-expression]', `${price.serviceFee} SOL + network costs`);
+  const fee = calculateServiceFee({
+    program: program2022 ? 'token2022' : 'spl',
+    revokeMint: value('mintAuthority') === 'revoke',
+    revokeFreeze: value('freezeAuthority') === 'revoke',
+    revokeUpdate: value('updateAuthority') === 'revoke',
+    extensionCount: selected().length,
+  });
+  const estTotal = (fee.totalServiceFeeSol + fee.estimatedNetworkRentSol).toFixed(2);
+  text('[data-service-fee]', fee.totalServiceFee);
+  text(
+    '[data-price-expression]',
+    `${fee.totalServiceFee} SOL service (~${estTotal} SOL est. w/ rent)`,
+  );
   $<HTMLFieldSetElement>('#extensions-fieldset').disabled = !program2022;
   $('#standard-notice').hidden = program2022;
   $('#token2022-notice').hidden = !program2022;
@@ -567,14 +577,21 @@ function renderReview() {
   const config = configuration();
   const content = $('#review-content');
   content.replaceChildren();
-  content.append(
-    reviewBlock('Price breakdown', 0, [
-      ['Service fee', `${config.costs.serviceFee} SOL`],
-      ['Network transaction fees', 'Separate — not estimated yet'],
-      ['Required account storage balances', 'Separate — not estimated yet'],
-      ['Final total', `${config.costs.serviceFee} SOL + actual network costs`],
-    ]),
-  );
+  const fee = calculateServiceFee({
+    program: is2022() ? 'token2022' : 'spl',
+    revokeMint: value('mintAuthority') === 'revoke',
+    revokeFreeze: value('freezeAuthority') === 'revoke',
+    revokeUpdate: value('updateAuthority') === 'revoke',
+    extensionCount: config.extensions.length,
+  });
+  const estTotal = (fee.totalServiceFeeSol + fee.estimatedNetworkRentSol).toFixed(2);
+  const priceRows: [string, string][] = [
+    ...fee.items.map((item): [string, string] => [item.label, `${item.amountFormatted} SOL`]),
+    ['Service fee subtotal', `${fee.totalServiceFee} SOL`],
+    ['Solana network & rent (est.)', `~${fee.estimatedNetworkRentSol.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')} SOL`],
+    ['Estimated total', `~${estTotal} SOL`],
+  ];
+  content.append(reviewBlock('Price breakdown', 0, priceRows));
   content.firstElementChild?.classList.add('review-pricing');
   content.append(
     reviewBlock('Token & supply', 0, [

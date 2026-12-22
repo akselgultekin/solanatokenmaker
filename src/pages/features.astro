@@ -140,12 +140,13 @@ const jsonLd = [
 
     <section class="features-cta" aria-labelledby="features-cta-title">
       <div>
-        <h2 id="features-cta-title">Flat pricing, no per-checkbox fees.</h2>
+        <h2 id="features-cta-title">Pay only for the extensions you use.</h2>
         <p>
-          {TOKEN_PRICING.spl.label} is {TOKEN_PRICING.spl.serviceFee} SOL and{' '}
-          {TOKEN_PRICING.token2022.label} is {TOKEN_PRICING.token2022.serviceFee}{' '}
-          SOL. Network transaction fees and required account storage balances are
-          separate and not estimated in this frontend preview.
+          Base fees start at {TOKEN_PRICING.spl.serviceFee} SOL for{' '}
+          {TOKEN_PRICING.spl.label} and {TOKEN_PRICING.token2022.serviceFee} SOL
+          for {TOKEN_PRICING.token2022.label}. Optional Token-2022 extensions are
+          +0.02 SOL each and authority revokes +0.01 SOL each. Solana network
+          fees and account rent are shown separately before signing.
         </p>
       </div>
       <div class="features-cta-actions">

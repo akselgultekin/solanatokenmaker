@@ -77,11 +77,15 @@ const description =
       <section class="legal-section">
         <h2>4. Fees and network expenses</h2>
         <p>
-          Platform service fees are fixed at 0.05 SOL for Standard SPL and
-          0.10 SOL for Token-2022. Solana network transaction fees and required
-          rent-exempt account balances are separate and paid directly to the
-          network. Creating a token does not include liquidity, market value,
-          exchange listings, or audits.
+          Base platform service fees are 0.05 SOL for Standard SPL and 0.10 SOL
+          for Token-2022. Optional add-ons are billed transparently: +0.01 SOL
+          for each revoked authority (mint, freeze, or immutable metadata) and
+          +0.02 SOL per selected Token-2022 extension. Token management actions
+          on <code>/manage-token/</code> carry no platform service fee. Solana
+          network transaction fees and required rent-exempt account balances
+          (typically ~0.02 SOL on Standard SPL) are separate and paid directly to
+          the network. Creating a token does not include liquidity, market
+          value, exchange listings, or audits.
         </p>
       </section>
 

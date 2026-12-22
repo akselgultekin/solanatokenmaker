@@ -9,6 +9,7 @@ import {
   explorerAddressUrl,
   explorerTxUrl,
 } from '../lib/solana-tx';
+import { calculateServiceFee } from '../lib/pricing';
 
 // Live Solana studio features on /create-token/:
 // 1. Live RPC fee & account rent estimation (Devnet / Mainnet)
@@ -47,20 +48,42 @@ const getSelectedDecimals = (): number => {
   return Number(sel ?? 9);
 };
 
+const getFeeOptions = () => {
+  const program = getSelectedProgram();
+  const revokeMint =
+    document.querySelector<HTMLSelectElement>('#mintAuthority')?.value === 'revoke';
+  const revokeFreeze =
+    document.querySelector<HTMLSelectElement>('#freezeAuthority')?.value === 'revoke';
+  const revokeUpdate =
+    document.querySelector<HTMLSelectElement>('#metadataMutability')?.value === 'immutable' ||
+    document.querySelector<HTMLSelectElement>('#updateAuthority')?.value === 'revoke';
+  const extensionCount =
+    program === 'token2022'
+      ? document.querySelectorAll('#extensions-fieldset input[type="checkbox"]:checked').length
+      : 0;
+  return { program, revokeMint, revokeFreeze, revokeUpdate, extensionCount };
+};
+
 const formatSol = (value: number) =>
   `${value.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')} SOL`;
 
 const refreshQuote = async () => {
   if (!quoteOutput) return;
   const network = getSelectedNetwork();
-  const program = getSelectedProgram();
+  const feeOpts = getFeeOptions();
+  const breakdown = calculateServiceFee(feeOpts);
   const wallet = getWalletState();
 
   quoteOutput.textContent = `Fetching live ${network} RPC estimate...`;
   if (quoteBtn) quoteBtn.disabled = true;
 
   try {
-    const est = await fetchLiveFeeEstimate(network, program, wallet?.address ?? null);
+    const est = await fetchLiveFeeEstimate(
+      network,
+      feeOpts.program,
+      wallet?.address ?? null,
+      breakdown.totalServiceFeeSol,
+    );
     const totalLine = `${formatSol(est.totalEstimatedSol)} est. total`;
     const balanceLine =
       est.walletBalanceSol !== null
@@ -242,15 +265,8 @@ deployBtn?.addEventListener('click', async () => {
   const symbol = (document.querySelector<HTMLInputElement>('#symbol')?.value || '').trim();
   const supply = (document.querySelector<HTMLInputElement>('#supply')?.value || '').trim();
   const decimals = getSelectedDecimals();
-  const program = getSelectedProgram();
+  const { program, revokeMint, revokeFreeze, revokeUpdate, extensionCount } = getFeeOptions();
   const network = getSelectedNetwork();
-  const revokeMint =
-    document.querySelector<HTMLSelectElement>('#mintAuthority')?.value === 'revoke';
-  const revokeFreeze =
-    document.querySelector<HTMLSelectElement>('#freezeAuthority')?.value === 'revoke';
-  const revokeMetadataUpdate =
-    document.querySelector<HTMLSelectElement>('#metadataMutability')?.value === 'immutable' ||
-    document.querySelector<HTMLSelectElement>('#updateAuthority')?.value === 'revoke';
   const recipientMode =
     document.querySelector<HTMLSelectElement>('#recipientMode')?.value || 'wallet';
   const recipientAddress =
@@ -279,7 +295,8 @@ deployBtn?.addEventListener('click', async () => {
       decimals,
       revokeMint,
       revokeFreeze,
-      revokeMetadataUpdate,
+      revokeMetadataUpdate: revokeUpdate,
+      extensionCount,
       recipientAddress,
       metadataUri,
     });

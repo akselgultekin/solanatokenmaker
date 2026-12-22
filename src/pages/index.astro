@@ -43,7 +43,7 @@ const faqs = [
   ],
   [
     'How much does it cost to create a token?',
-    `Our service fee is ${TOKEN_PRICING.spl.serviceFee} SOL for Standard SPL and ${TOKEN_PRICING.token2022.serviceFee} SOL for Token-2022. Logo/metadata setup, links, and authority choices are included in the relevant package—there are no per-checkbox fees. Network transaction fees and required account storage balances are separate and are not estimated in this frontend preview. Nothing is charged right now.`,
+    `Base service fees start at ${TOKEN_PRICING.spl.serviceFee} SOL for Standard SPL (~0.07 SOL est. with Solana network & rent) and ${TOKEN_PRICING.token2022.serviceFee} SOL for Token-2022 (~0.125 SOL est.). Optional authority revokes (mint, freeze, immutable metadata) are +0.01 SOL each, and Token-2022 extensions are +0.02 SOL per extension. Managing existing tokens on /manage-token/ has a 0 SOL platform service fee—you only pay the Solana network fee.`,
   ],
   [
     'What does revoking mint authority mean?',
@@ -200,7 +200,7 @@ const faqSchema = {
             </div>
             <div class="studio-footer">
               <span>
-                <Icon name="lock" size={15} /> <span data-program-fee>Service fee: {TOKEN_PRICING.spl.serviceFee} SOL</span>
+                <Icon name="lock" size={15} /> <span data-program-fee>Service fee: from {TOKEN_PRICING.spl.serviceFee} SOL</span>
               </span>
               <a
                 class="studio-next"
@@ -537,15 +537,16 @@ const faqSchema = {
           <Icon name="info" size={19} />
           <div class="cost-note-body">
             <p>
-              <strong>Transparent service fees.</strong>{' '}
-              <span>{TOKEN_PRICING.spl.label}: {TOKEN_PRICING.spl.serviceFee} SOL</span>
+              <strong>Lowest service fees on Solana.</strong>{' '}
+              <span>{TOKEN_PRICING.spl.label}: from {TOKEN_PRICING.spl.serviceFee} SOL</span>
               {' · '}
-              <span>{TOKEN_PRICING.token2022.label}: {TOKEN_PRICING.token2022.serviceFee} SOL</span>
+              <span>{TOKEN_PRICING.token2022.label}: from {TOKEN_PRICING.token2022.serviceFee} SOL</span>
             </p>
             <p class="cost-note-sub">
-              Logo, metadata, links, and authority choices are included. Network
-              transaction fees and account balances are separate and shown
-              before you sign. This preview does not charge anything.
+              On-chain metadata &amp; IPFS logo included. Optional authority
+              revokes are +0.01 SOL each and Token-2022 extensions +0.02 SOL
+              each. Solana network fees &amp; account rent (~0.02–0.025 SOL) are
+              shown separately before you sign.
             </p>
           </div>
           <a href="/pricing/">
