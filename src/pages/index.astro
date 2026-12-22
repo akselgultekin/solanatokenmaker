@@ -55,7 +55,7 @@ const faqs = [
   ],
   [
     'Can I create a token on this site right now?',
-    'This is a local frontend preview. You can explore settings and review a sample configuration. Wallet connection, file uploads, fee calculation, and blockchain transactions will be integrated in the next development phase.',
+    'Yes. Solana Token Maker runs live on Solana Mainnet and Devnet (free testing). Connect Phantom, Solflare, or Backpack, upload your logo to IPFS, review exact network & rent costs, and sign directly in your wallet—your keys never leave your browser.',
   ],
 ];
 
@@ -183,6 +183,40 @@ const faqSchema = {
                 <option value="0">0 — Whole tokens only</option>
               </select>
             </label>
+          </div>
+
+          <div class="quick-presets" role="group" aria-label="Token supply presets">
+            <span class="quick-presets-label">Quick presets</span>
+            <button
+              type="button"
+              class="quick-preset-chip"
+              data-quick-preset
+              data-preset-supply="1000000000"
+              data-preset-decimals="9"
+              aria-pressed="true"
+            >
+              Meme / Community <span>1B · 9 dec</span>
+            </button>
+            <button
+              type="button"
+              class="quick-preset-chip"
+              data-quick-preset
+              data-preset-supply="100000000"
+              data-preset-decimals="6"
+              aria-pressed="false"
+            >
+              Utility <span>100M · 6 dec</span>
+            </button>
+            <button
+              type="button"
+              class="quick-preset-chip"
+              data-quick-preset
+              data-preset-supply="1000000"
+              data-preset-decimals="6"
+              aria-pressed="false"
+            >
+              Fixed <span>1M · 6 dec</span>
+            </button>
           </div>
 
           <div class="studio-footer quick-wizard-footer">
@@ -548,6 +582,56 @@ const faqSchema = {
           <a href="/pricing/">
             See pricing <Icon name="arrow" size={16} />
           </a>
+        </div>
+        <div class="pricing-compare home-compare">
+          <div class="compare-heading">
+            <div>
+              <span class="eyebrow">MARKET COMPARISON</span>
+              <h3>Why creators launch here</h3>
+            </div>
+            <p>Service fees only · network fees &amp; rent are separate.</p>
+          </div>
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>SPL base</th>
+                  <th>Per revoke</th>
+                  <th>With 3 revokes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="compare-row-us">
+                  <td>
+                    <strong>Solana Token Maker</strong>
+                    <span class="compare-badge">Lowest</span>
+                  </td>
+                  <td><strong>{TOKEN_PRICING.spl.serviceFee} SOL</strong></td>
+                  <td><strong>+0.01 SOL</strong></td>
+                  <td><strong>0.08 SOL</strong></td>
+                </tr>
+                <tr>
+                  <td>SOLTokenLaunch</td>
+                  <td>0.10 SOL</td>
+                  <td>+0.10 SOL</td>
+                  <td>0.40 SOL</td>
+                </tr>
+                <tr>
+                  <td>Orion Tools</td>
+                  <td>0.40 SOL</td>
+                  <td>+0.10 SOL</td>
+                  <td>0.70 SOL</td>
+                </tr>
+                <tr>
+                  <td>Smithii</td>
+                  <td>0.50 SOL</td>
+                  <td>+0.10 SOL</td>
+                  <td>0.80 SOL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

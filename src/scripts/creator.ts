@@ -407,7 +407,7 @@ function update() {
   text('[data-summary-freeze]', authorityLabel('freeze'));
   text(
     '[data-summary-network]',
-    value('network') === 'mainnet' ? 'Mainnet preview' : 'Devnet preview',
+    value('network') === 'mainnet' ? 'Mainnet' : 'Devnet',
   );
   const active = selected();
   text(
@@ -606,7 +606,7 @@ function renderReview() {
       ['Raw base units', config.token.baseUnits || 'Invalid amount'],
       [
         'Recipient',
-        config.recipient.address || 'Your connected wallet at integration',
+        config.recipient.address || 'Your connected wallet',
       ],
     ]),
   );
@@ -616,7 +616,7 @@ function renderReview() {
       [
         'Logo',
         config.metadata.logo
-          ? `${config.metadata.logo.name} · local file, upload pending`
+          ? `${config.metadata.logo.name} · uploaded to IPFS on deploy`
           : 'No logo selected',
       ],
       [
@@ -627,7 +627,7 @@ function renderReview() {
       ],
       [
         'Metadata URI',
-        config.metadata.uri || 'To be generated and uploaded at integration',
+        config.metadata.uri || 'Generated & pinned to IPFS on deploy',
       ],
       ...Object.entries(config.metadata.links).map(
         ([key, val]): [string, string] => [key, val],
@@ -658,9 +658,7 @@ function renderReview() {
   const extensionBlock = reviewBlock('Advanced configuration', 2, [
     [
       'Network',
-      config.network === 'mainnet'
-        ? 'Mainnet (preview only)'
-        : 'Devnet (preview only)',
+      config.network === 'mainnet' ? 'Mainnet' : 'Devnet (test network)',
     ],
     ['Optional settings', String(config.extensions.length)],
     [
@@ -688,7 +686,7 @@ function renderReview() {
         definition.fields?.find((field) => field.id === key)?.label || key;
       dd.textContent =
         val === 'connected-wallet-at-integration'
-          ? 'Your connected wallet at integration'
+          ? 'Your connected wallet'
           : val || 'Not configured';
       row.append(dt, dd);
       dl.append(row);

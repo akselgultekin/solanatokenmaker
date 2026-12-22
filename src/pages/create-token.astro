@@ -43,7 +43,7 @@ const authorityRows = [
 
 <Base
   title="Create a Solana Token — Token Studio | Solana Token Maker"
-  description="Configure a Solana token with supply, metadata, clear authorities, and advanced Token-2022 settings. Review and export your token configuration in a local frontend preview."
+  description="Configure and deploy a Solana SPL or Token-2022 token with IPFS logo hosting, on-chain metadata, clear authorities, and live RPC fee estimates."
 >
   <SiteHeader active="create" />
   <main id="main" class="creator-page container">
@@ -399,8 +399,8 @@ const authorityRows = [
                 Remove image
               </button>
               <p id="logo-hint" class="field-help">
-                Local preview only. Your image is not uploaded. Saved drafts do
-                not store image files.
+                Logo uploaded to IPFS when you deploy. Saved drafts do not store
+                image files.
               </p>
               <p id="logo-error" class="field-error" role="alert" hidden></p>
             </div>
@@ -500,9 +500,9 @@ const authorityRows = [
                     placeholder="https://, ipfs://, or ar://"
                   />
                   <p class="field-help">
-                    If provided, this URI is the published source. This preview
-                    does not fetch or verify the existing file. Otherwise,
-                    metadata will be generated at integration.
+                    If provided, this URI is used directly as your on-chain
+                    metadata source. Otherwise, metadata JSON is generated and
+                    uploaded to IPFS when you deploy.
                   </p>
                   <div class="live-action-row">
                     <button type="button" id="upload-ipfs-btn" class="creator-secondary">
@@ -661,8 +661,8 @@ const authorityRows = [
                 <Icon name="info" size={18} />
                 <p>
                   Choose only what your project needs. Most mint extensions must
-                  be set at creation. Compatibility and network support will be
-                  verified during integration.
+                  be set at creation. Verify wallet and exchange compatibility
+                  before launching on Mainnet.
                 </p>
               </div>
               <div class="extension-search">
@@ -827,14 +827,14 @@ const authorityRows = [
               </div>
               <div>
                 <dt>Network fees</dt>
-                <dd>Separate — not calculated</dd>
+                <dd>Est. live at signing</dd>
               </div>
               <div>
-                <dt>Account balances</dt>
-                <dd>Separate — not calculated</dd>
+                <dt>Account rent</dt>
+                <dd>Est. live at signing</dd>
               </div>
               <div class="summary-cost-total">
-                <dt>Preview</dt>
+                <dt>Estimated total</dt>
                 <dd data-price-expression>
                   {TOKEN_PRICING.spl.serviceFee} SOL + network costs
                 </dd>
@@ -903,10 +903,10 @@ const authorityRows = [
             <Icon name="lock" size={22} />
             <p>
               <strong>
-                Review every setting carefully before launching.
+                Review every setting carefully before signing.
               </strong>{' '}
-              Direct on-chain minting and transaction signing will run on Solana
-              Devnet first before Mainnet is enabled.
+              Transactions are built in your browser and signed directly in your
+              wallet on Solana Mainnet or Devnet.
             </p>
           </div>
         </div>

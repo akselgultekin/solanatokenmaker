@@ -131,7 +131,7 @@ export const guides: Guide[] = [
       {
         id: 'plan-before-minting',
         heading: 'Plan before you mint',
-        text: 'List your required behavior, check whether your intended wallets and trading venues support it, and test the exact configuration on Devnet. This local frontend previews a planned feature structure. Its Token-2022 options are not an active creation service or a promise of universal compatibility.',
+        text: 'List your required behavior, check whether your intended wallets and trading venues support it, and test the exact configuration on Devnet before launching on Mainnet. Token-2022 extension support varies across apps, so always verify compatibility for your specific setup.',
       },
     ],
   },

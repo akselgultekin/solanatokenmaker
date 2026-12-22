@@ -29,6 +29,10 @@
   --card-shadow-hover: 0 14px 32px rgba(124, 58, 237, 0.14);
   --cta-glow: 0 8px 24px rgba(20, 241, 149, 0.36);
   --purple-glow: 0 8px 22px rgba(153, 69, 255, 0.28);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
   color-scheme: light;
 }
 
@@ -1793,5 +1797,258 @@ select option {
 :root[data-theme='light'] .cta-section {
   background: linear-gradient(125deg, #11183a 0%, #241046 52%, #072b20 100%) !important;
   border-color: rgba(153, 69, 255, 0.5) !important;
+}
+
+/* =========================================================================
+   UNIFIED BORDER-RADIUS SYSTEM (--radius-sm / --radius-md / --radius-lg)
+   ========================================================================= */
+.feature-card,
+.guide-card,
+.pricing-card,
+.extension-ref-card,
+.creator-card,
+.token-summary,
+.settings-explorer,
+.seo-hub,
+.cta-section,
+.pricing-compare,
+.quick-wizard,
+.deploy-success-dialog,
+.review-dialog {
+  border-radius: var(--radius-lg) !important;
+}
+.breakdown-item,
+.contact-card,
+.contact-form-card,
+.article-toc,
+.article-cta-card,
+.features-cta,
+.cost-note,
+.pricing-preview-bar,
+.creator-preview-note,
+.logo-dropzone,
+.program-choice,
+.extension-group,
+.compact-settings,
+.creator-disclosure,
+.authority-option,
+.precision-example,
+.standard-notice,
+.token2022-notice,
+.deploy-mint-box,
+.deploy-success-meta,
+.wallet-connected-panel,
+.creator-errors,
+.creator-status {
+  border-radius: var(--radius-md) !important;
+}
+.quick-field-grid input,
+.quick-field-grid select,
+.creator-field input,
+.creator-field select,
+.creator-field textarea,
+.contact-field input,
+.contact-field select,
+.contact-field textarea,
+.extension-search,
+.seo-hub-link,
+.studio-program-switch button,
+.creator-secondary,
+.supply-shortcuts button,
+.authority-presets button,
+.close-dialog,
+.metadata-remove {
+  border-radius: var(--radius-sm) !important;
+}
+.button-dark,
+.button-mint,
+.nav-cta,
+.mobile-nav-cta,
+.wallet-button,
+.theme-toggle,
+.lang-switch,
+.quick-preset-chip,
+.compare-badge,
+.deploy-btn-outline,
+.deploy-btn-subtle,
+.features-jump a {
+  border-radius: var(--radius-pill) !important;
+}
+
+/* =========================================================================
+   QUICK WIZARD PRESET CHIPS
+   ========================================================================= */
+.quick-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.quick-presets-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.quick-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.16s;
+}
+.quick-preset-chip span {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.quick-preset-chip:hover {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+  color: var(--purple);
+  transform: translateY(-1px);
+}
+.quick-preset-chip[aria-pressed='true'] {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+.quick-preset-chip[aria-pressed='true'] span {
+  color: var(--green);
+  font-weight: 650;
+}
+
+/* =========================================================================
+   COMPETITOR PRICE COMPARISON TABLE (Pricing page + Homepage)
+   ========================================================================= */
+.pricing-compare {
+  margin-top: 36px;
+  margin-bottom: 32px;
+  padding: 26px 28px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.home-compare {
+  margin-top: 22px;
+  margin-bottom: 0;
+}
+.compare-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.compare-heading .eyebrow {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--purple);
+}
+.compare-heading h2,
+.compare-heading h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+  color: var(--ink);
+}
+.compare-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.compare-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+  font-size: 15px;
+}
+.compare-table th {
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1.5px solid var(--line-strong);
+}
+.compare-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.compare-table td:first-child {
+  font-family: inherit;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.compare-row-us td {
+  background: var(--green-soft);
+  color: #054d38;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .compare-row-us td {
+  color: var(--green-bright);
+}
+.compare-row-us td:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.compare-row-us td:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.compare-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  background: var(--green-bright);
+  color: #021a0f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.compare-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.compare-note strong {
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .pricing-compare {
+    padding: 20px 16px;
+  }
+  .compare-heading h2,
+  .compare-heading h3 {
+    font-size: 19px;
+  }
 }
 

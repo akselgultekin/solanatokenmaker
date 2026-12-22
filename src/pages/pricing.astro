@@ -195,6 +195,61 @@ const jsonLd = {
       </div>
     </section>
 
+    <section class="pricing-compare" aria-labelledby="compare-title">
+      <div class="compare-heading">
+        <div>
+          <span class="eyebrow">MARKET COMPARISON</span>
+          <h2 id="compare-title">Compare our fees side by side</h2>
+        </div>
+        <p>Service fees only. Solana network fees and account rent are separate.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>SPL base fee</th>
+              <th>Per revoke</th>
+              <th>SPL + 3 revokes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="compare-row-us">
+              <td>
+                <strong>Solana Token Maker</strong>
+                <span class="compare-badge">Lowest</span>
+              </td>
+              <td><strong>{TOKEN_PRICING.spl.serviceFee} SOL</strong></td>
+              <td><strong>+{revokeFee} SOL</strong></td>
+              <td><strong>0.08 SOL</strong></td>
+            </tr>
+            <tr>
+              <td>SOLTokenLaunch</td>
+              <td>0.10 SOL</td>
+              <td>+0.10 SOL</td>
+              <td>0.40 SOL</td>
+            </tr>
+            <tr>
+              <td>Orion Tools</td>
+              <td>0.40 SOL</td>
+              <td>+0.10 SOL</td>
+              <td>0.70 SOL</td>
+            </tr>
+            <tr>
+              <td>Smithii</td>
+              <td>0.50 SOL</td>
+              <td>+0.10 SOL</td>
+              <td>0.80 SOL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">
+        Competitor prices reflect publicly listed base and revoke fees (mint, freeze, update metadata).
+        Token-2022 starts at <strong>{TOKEN_PRICING.token2022.serviceFee} SOL</strong> here (+{extensionFee} SOL per extension) vs. 0.50–0.70 SOL on competing tools.
+      </p>
+    </section>
+
     <div class="pricing-preview-bar">
       <p>
         <strong>Live on-chain pricing.</strong> Before you sign, the review

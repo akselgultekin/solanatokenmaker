@@ -30,6 +30,22 @@ document
     });
   });
 
+const presetButtons = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-preset]'),
+);
+presetButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const supply = button.dataset.presetSupply;
+    const decimals = button.dataset.presetDecimals;
+    if (supply) supplyInput.value = supply;
+    if (decimals) decimalsInput.value = decimals;
+    presetButtons.forEach((item) => {
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+    updatePreview();
+  });
+});
+
 const setText = (selector: string, value: string) => {
   document.querySelectorAll(selector).forEach((element) => {
     element.textContent = value;
