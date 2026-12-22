@@ -66,6 +66,18 @@ const extraSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
     {extraSchemas.map((item) => (
       <script type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-5DHNJD78"
+    ></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">
