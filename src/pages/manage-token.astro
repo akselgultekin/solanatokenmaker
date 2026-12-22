@@ -474,7 +474,8 @@ const schema = {
           return;
         }
         if (!getWalletState()) {
-          setTxNote(note, `Connect your wallet first to execute "${actionName}".`);
+          setTxNote(note, `Opening wallet selector to execute "${actionName}"...`);
+          document.querySelector<HTMLDialogElement>('#wallet-dialog')?.showModal();
           return;
         }
 

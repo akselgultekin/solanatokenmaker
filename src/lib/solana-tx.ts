@@ -103,7 +103,9 @@ async function signSendAndConfirm(
   provider: SolanaWalletProvider,
   extraSigners: Keypair[] = [],
 ): Promise<string> {
-  const latest = await connection.getLatestBlockhash('confirmed');
+  // Use 'finalized' blockhash so all RPC nodes behind public load balancers recognize it
+  // and the user has more time to approve in Phantom without "Blockhash not found".
+  const latest = await connection.getLatestBlockhash('finalized');
   tx.feePayer = payer;
   tx.recentBlockhash = latest.blockhash;
 
@@ -112,15 +114,16 @@ async function signSendAndConfirm(
   }
 
   let signature: string;
-  if (typeof provider.signTransaction === 'function') {
+  if (typeof provider.signAndSendTransaction === 'function') {
+    const res = await provider.signAndSendTransaction(tx);
+    signature = res.signature;
+  } else if (typeof provider.signTransaction === 'function') {
     const signed = await provider.signTransaction(tx);
     signature = await connection.sendRawTransaction(signed.serialize(), {
       skipPreflight: false,
       preflightCommitment: 'confirmed',
+      maxRetries: 3,
     });
-  } else if (typeof provider.signAndSendTransaction === 'function') {
-    const res = await provider.signAndSendTransaction(tx);
-    signature = res.signature;
   } else {
     throw new Error('Connected wallet does not support transaction signing.');
   }

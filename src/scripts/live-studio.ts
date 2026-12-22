@@ -153,7 +153,13 @@ deployBtn?.addEventListener('click', async () => {
   if (!reviewStatus) return;
   const wallet = getWalletState();
   if (!wallet) {
-    reviewStatus.textContent = 'Connect Phantom, Solflare, or Backpack first.';
+    reviewStatus.textContent = 'Opening wallet selector...';
+    const dialog = document.querySelector<HTMLDialogElement>('#wallet-dialog');
+    if (dialog) {
+      dialog.showModal();
+    } else {
+      reviewStatus.textContent = 'Connect Phantom, Solflare, or Backpack first.';
+    }
     return;
   }
 
