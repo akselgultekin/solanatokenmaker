@@ -115,16 +115,46 @@ export function detectWallets(): DetectedWallet[] {
   return found;
 }
 
+const WALLET_KEY = 'stm:connected_wallet';
+
+function saveWalletId(id: string): void {
+  try {
+    localStorage.setItem(WALLET_KEY, id);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getSavedWalletId(): string {
+  try {
+    return localStorage.getItem(WALLET_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function clearWalletId(): void {
+  try {
+    localStorage.removeItem(WALLET_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export async function connectWallet(
   wallet: DetectedWallet,
+  opts?: { onlyIfTrusted?: boolean },
 ): Promise<ConnectedWalletState> {
-  const result = await wallet.provider.connect();
+  const result = opts?.onlyIfTrusted
+    ? await wallet.provider.connect({ onlyIfTrusted: true })
+    : await wallet.provider.connect();
   const address = result?.publicKey?.toBase58?.() || wallet.provider.publicKey?.toBase58?.();
   if (!address) {
     throw new Error('Wallet connected, but no public key was returned.');
   }
 
   wallet.provider.on?.('disconnect', () => {
+    clearWalletId();
     setWalletState(null);
   });
   wallet.provider.on?.('accountChanged', (newKey: unknown) => {
@@ -136,10 +166,12 @@ export async function connectWallet(
         provider: wallet.provider,
       });
     } else {
+      clearWalletId();
       setWalletState(null);
     }
   });
 
+  saveWalletId(wallet.id);
   const state: ConnectedWalletState = {
     address,
     walletName: wallet.name,
@@ -149,8 +181,29 @@ export async function connectWallet(
   return state;
 }
 
+export async function autoReconnectWallet(): Promise<ConnectedWalletState | null> {
+  if (activeState) return activeState;
+  const savedId = getSavedWalletId();
+  if (!savedId) return null;
+
+  let wallets = detectWallets();
+  if (wallets.length === 0) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    wallets = detectWallets();
+  }
+  const match = wallets.find((w) => w.id === savedId) ?? wallets[0];
+  if (!match) return null;
+
+  try {
+    return await connectWallet(match, { onlyIfTrusted: true });
+  } catch {
+    return null;
+  }
+}
+
 export async function disconnectWallet(): Promise<void> {
   const current = activeState;
+  clearWalletId();
   setWalletState(null);
   try {
     await current?.provider.disconnect();

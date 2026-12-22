@@ -283,6 +283,7 @@ const schema = {
   <WalletDialog buttonText="Continue managing" />
 
   <script>
+    import { PublicKey } from '@solana/web3.js';
     import { getWalletState, onWalletChange, rpcEndpoint, shortenAddress, type SolanaNetwork } from '../lib/wallet';
     import {
       burnTokensOnChain,
@@ -293,6 +294,10 @@ const schema = {
       setAccountFreezeOnChain,
       updateMetadataUriOnChain,
     } from '../lib/solana-tx';
+    import {
+      deriveMetadataPda,
+      parseMetaplexMetadataAccount,
+    } from '../lib/metadata-tx';
 
     const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
     const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
@@ -314,9 +319,40 @@ const schema = {
       program: 'spl' | 'token2022';
       name?: string;
       symbol?: string;
+      metadataUri?: string;
+      image?: string;
       balance?: string;
       fromSite: boolean;
     }
+
+    const resolveUri = (raw?: string): string => {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('ipfs://')) {
+        const cid = trimmed.slice('ipfs://'.length).replace(/^ipfs\//, '');
+        return ['https:', '', 'ipfs.io', 'ipfs', cid].join('/');
+      }
+      if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+        return trimmed;
+      }
+      return '';
+    };
+
+    const formatBalance = (raw?: string): string => {
+      if (!raw) return '';
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return raw;
+      return num.toLocaleString('en-US', { maximumFractionDigits: 6 });
+    };
+
+    const base64ToBytes = (b64: string): Uint8Array => {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    };
 
     const loadWalletTokens = async () => {
       const wallet = getWalletState()?.address ?? null;
@@ -352,6 +388,7 @@ const schema = {
               token_name: string;
               token_symbol: string;
               program: 'spl' | 'token2022';
+              metadata_uri?: string;
             }>;
           };
           for (const d of data.deployments ?? []) {
@@ -361,6 +398,7 @@ const schema = {
               program: d.program === 'token2022' ? 'token2022' : 'spl',
               name: d.token_name,
               symbol: d.token_symbol,
+              metadataUri: d.metadata_uri || '',
               fromSite: true,
             });
           }
@@ -422,6 +460,77 @@ const schema = {
       ]);
 
       const items = Array.from(map.values());
+
+      // 3. Batch-fetch on-chain Metaplex metadata PDAs for SPL mints missing name/URI
+      const needPda = items.filter(
+        (item) => item.program === 'spl' && (!item.name || !item.metadataUri),
+      );
+      if (needPda.length > 0) {
+        try {
+          const pdas = needPda.map((item) =>
+            deriveMetadataPda(new PublicKey(item.mint)).toBase58(),
+          );
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              id: 2,
+              method: 'getMultipleAccounts',
+              params: [pdas, { encoding: 'base64' }],
+            }),
+          });
+          const payload = (await res.json()) as {
+            result?: { value?: Array<{ data?: [string, string] } | null> };
+          };
+          (payload.result?.value ?? []).forEach((acc, idx) => {
+            const b64 = acc?.data?.[0];
+            if (!b64) return;
+            try {
+              const parsed = parseMetaplexMetadataAccount(base64ToBytes(b64));
+              const target = needPda[idx];
+              if (!target.name && parsed.name) target.name = parsed.name;
+              if (!target.symbol && parsed.symbol) target.symbol = parsed.symbol;
+              if (!target.metadataUri && parsed.uri) target.metadataUri = parsed.uri;
+            } catch {
+              // Skip malformed metadata accounts
+            }
+          });
+        } catch {
+          // Non-blocking
+        }
+      }
+
+      // 4. Fetch off-chain metadata JSON for logo/name/symbol (short timeout)
+      const withUri = items.filter((item) => Boolean(resolveUri(item.metadataUri)));
+      if (withUri.length > 0) {
+        await Promise.all(
+          withUri.slice(0, 20).map(async (item) => {
+            const url = resolveUri(item.metadataUri);
+            if (!url) return;
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 4000);
+            try {
+              const res = await fetch(url, { signal: ctrl.signal });
+              if (!res.ok) return;
+              const json = (await res.json()) as {
+                name?: string;
+                symbol?: string;
+                image?: string;
+              };
+              if (!item.name && json.name) item.name = String(json.name);
+              if (!item.symbol && json.symbol) item.symbol = String(json.symbol);
+              const imgUrl = resolveUri(json.image);
+              if (imgUrl) item.image = imgUrl;
+            } catch {
+              // Non-blocking: monogram fallback remains
+            } finally {
+              clearTimeout(timer);
+            }
+          }),
+        );
+      }
+
       walletTokensList.replaceChildren();
 
       if (items.length === 0) {
@@ -436,6 +545,29 @@ const schema = {
       for (const item of items) {
         const row = document.createElement('div');
         row.className = 'manage-token-row';
+
+        const left = document.createElement('div');
+        left.className = 'manage-token-left';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'manage-token-avatar';
+        const fallbackText = (item.symbol || item.name || item.mint)
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 2)
+          .toUpperCase() || 'TK';
+
+        if (item.image) {
+          const img = document.createElement('img');
+          img.src = item.image;
+          img.alt = item.name || item.symbol || 'Token logo';
+          img.loading = 'lazy';
+          img.addEventListener('error', () => {
+            avatar.textContent = fallbackText;
+          });
+          avatar.append(img);
+        } else {
+          avatar.textContent = fallbackText;
+        }
 
         const main = document.createElement('div');
         main.className = 'manage-token-row-main';
@@ -462,9 +594,13 @@ const schema = {
 
         const meta = document.createElement('span');
         meta.className = 'manage-token-row-meta';
-        meta.textContent = item.balance ? `${item.mint} · Balance: ${item.balance}` : item.mint;
+        const niceBalance = formatBalance(item.balance);
+        meta.textContent = niceBalance
+          ? `${item.mint} · Balance: ${niceBalance}`
+          : item.mint;
 
         main.append(titleRow, meta);
+        left.append(avatar, main);
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -477,7 +613,7 @@ const schema = {
           overviewEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
 
-        row.append(main, btn);
+        row.append(left, btn);
         walletTokensList.append(row);
       }
 

@@ -1,4 +1,5 @@
 import {
+  autoReconnectWallet,
   connectWallet,
   detectWallets,
   disconnectWallet,
@@ -168,6 +169,12 @@ if (menu && mobileNav && !menu.dataset.chromeBound) {
   matchMedia('(min-width: 981px)').addEventListener('change', (event) => {
     if (event.matches) closeMenu();
   });
+}
+
+const win = window as unknown as { __stmAutoReconnect?: boolean };
+if (!win.__stmAutoReconnect) {
+  win.__stmAutoReconnect = true;
+  void autoReconnectWallet();
 }
 
 export {};
