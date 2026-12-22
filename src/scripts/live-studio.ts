@@ -13,17 +13,24 @@ import {
 // Live Solana studio features on /create-token/:
 // 1. Live RPC fee & account rent estimation (Devnet / Mainnet)
 // 2. Pinata IPFS logo + metadata upload via POST /api/upload
-// 3. Real on-chain token deployment & signing (Devnet first, then Mainnet)
+// 3. Real on-chain token deployment & signing with dedicated Success Screen
 
 const quoteBtn = document.querySelector<HTMLButtonElement>('#fetch-live-quote');
 const quoteOutput = document.querySelector<HTMLElement>('#live-quote-output');
 const uploadBtn = document.querySelector<HTMLButtonElement>('#upload-ipfs-btn');
 const uploadStatus = document.querySelector<HTMLElement>('#ipfs-upload-status');
 const deployBtn = document.querySelector<HTMLButtonElement>('#deploy-onchain-btn');
+const reviewDialog = document.querySelector<HTMLDialogElement>('#review-dialog');
+const reviewSection = document.querySelector<HTMLElement>('#review-section');
+const reviewFooter = document.querySelector<HTMLElement>('.review-dialog-footer');
 const reviewStatus = document.querySelector<HTMLElement>('#review-status');
+const reviewHeaderLabel = document.querySelector<HTMLElement>('.review-dialog-header .micro-label');
+const successPanel = document.querySelector<HTMLElement>('#deploy-success-panel');
 const networkSelect = document.querySelector<HTMLSelectElement>('#network');
 const metadataUriInput = document.querySelector<HTMLInputElement>('#metadataUri');
 const logoInput = document.querySelector<HTMLInputElement>('#logo');
+const copyMintBtn = document.querySelector<HTMLButtonElement>('#deploy-copy-mint');
+const createAnotherBtn = document.querySelector<HTMLButtonElement>('#deploy-create-another');
 
 const getSelectedProgram = (): 'spl' | 'token2022' => {
   const checked = document.querySelector<HTMLInputElement>('input[name="program"]:checked');
@@ -44,6 +51,23 @@ const getSelectedDecimals = (): number => {
 
 const formatSol = (value: number) =>
   `${value.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')} SOL`;
+
+const resetDialogToReview = () => {
+  if (reviewSection) reviewSection.hidden = false;
+  if (reviewFooter) reviewFooter.hidden = false;
+  if (successPanel) successPanel.hidden = true;
+  if (reviewHeaderLabel) reviewHeaderLabel.textContent = 'FINAL CONFIGURATION REVIEW';
+  if (reviewStatus) {
+    reviewStatus.textContent = '';
+    reviewStatus.classList.remove('is-error');
+  }
+};
+
+reviewDialog?.addEventListener('close', resetDialogToReview);
+createAnotherBtn?.addEventListener('click', () => {
+  resetDialogToReview();
+  reviewDialog?.close();
+});
 
 const refreshQuote = async () => {
   if (!quoteOutput) return;
@@ -149,10 +173,25 @@ uploadBtn?.addEventListener('click', async () => {
   }
 });
 
+let lastCreatedMint = '';
+copyMintBtn?.addEventListener('click', async () => {
+  if (!lastCreatedMint) return;
+  try {
+    await navigator.clipboard.writeText(lastCreatedMint);
+    copyMintBtn.textContent = 'Copied!';
+    setTimeout(() => {
+      copyMintBtn.textContent = 'Copy';
+    }, 2000);
+  } catch {
+    copyMintBtn.textContent = 'Select address';
+  }
+});
+
 deployBtn?.addEventListener('click', async () => {
   if (!reviewStatus) return;
   const wallet = getWalletState();
   if (!wallet) {
+    reviewStatus.classList.remove('is-error');
     reviewStatus.textContent = 'Opening wallet selector...';
     const dialog = document.querySelector<HTMLDialogElement>('#wallet-dialog');
     if (dialog) {
@@ -182,11 +221,13 @@ deployBtn?.addEventListener('click', async () => {
   const metadataUri = (metadataUriInput?.value || '').trim();
 
   if (!name || !symbol || !supply) {
+    reviewStatus.classList.add('is-error');
     reviewStatus.textContent = 'Please fill in token name, symbol, and initial supply.';
     return;
   }
 
   deployBtn.disabled = true;
+  reviewStatus.classList.remove('is-error');
   reviewStatus.textContent = `Waiting for wallet approval on Solana ${network}...`;
 
   try {
@@ -203,26 +244,37 @@ deployBtn?.addEventListener('click', async () => {
       metadataUri,
     });
 
-    reviewStatus.replaceChildren();
-    reviewStatus.append(document.createTextNode(`Token created on ${result.network}! Mint: `));
-    const mintLink = document.createElement('a');
-    mintLink.href = explorerAddressUrl(result.mintAddress, result.network);
-    mintLink.target = '_blank';
-    mintLink.rel = 'noopener noreferrer';
-    mintLink.textContent = `${result.mintAddress.slice(0, 6)}…${result.mintAddress.slice(-6)}`;
-    reviewStatus.append(mintLink, document.createTextNode(' · Tx: '));
-    const txLink = document.createElement('a');
-    txLink.href = explorerTxUrl(result.txSignature, result.network);
-    txLink.target = '_blank';
-    txLink.rel = 'noopener noreferrer';
-    txLink.textContent = 'View on Explorer';
-    reviewStatus.append(txLink, document.createTextNode(' · '));
-    const manageLink = document.createElement('a');
-    manageLink.href = `/manage-token/?mint=${encodeURIComponent(result.mintAddress)}&network=${result.network}`;
-    manageLink.textContent = 'Manage token';
-    reviewStatus.append(manageLink);
+    lastCreatedMint = result.mintAddress;
+    const mintExplorer = explorerAddressUrl(result.mintAddress, result.network);
+    const txExplorer = explorerTxUrl(result.txSignature, result.network);
+
+    if (successPanel) {
+      document.querySelector('#deploy-success-badge')!.textContent =
+        result.network === 'mainnet' ? 'DEPLOYED ON MAINNET' : 'DEPLOYED ON DEVNET';
+      document.querySelector('#deploy-success-subtitle')!.textContent =
+        `${name} (${symbol}) has been created on Solana ${result.network}.`;
+      document.querySelector('#deploy-success-mint')!.textContent = result.mintAddress;
+      const txEl = document.querySelector<HTMLAnchorElement>('#deploy-success-tx')!;
+      txEl.href = txExplorer;
+      txEl.textContent = `${result.txSignature.slice(0, 8)}…${result.txSignature.slice(-8)} ↗`;
+      document.querySelector('#deploy-success-network')!.textContent =
+        result.network === 'mainnet' ? 'Mainnet' : 'Devnet (Testnet)';
+      document.querySelector('#deploy-success-standard')!.textContent =
+        result.program === 'token2022' ? 'Token-2022' : 'Standard SPL';
+      document.querySelector('#deploy-success-supply')!.textContent = supply;
+      document.querySelector<HTMLAnchorElement>('#deploy-success-manage')!.href =
+        `/manage-token/?mint=${encodeURIComponent(result.mintAddress)}&network=${result.network}`;
+      document.querySelector<HTMLAnchorElement>('#deploy-success-explorer')!.href = mintExplorer;
+
+      if (reviewSection) reviewSection.hidden = true;
+      if (reviewFooter) reviewFooter.hidden = true;
+      if (reviewHeaderLabel) reviewHeaderLabel.textContent = 'DEPLOYMENT COMPLETE';
+      reviewStatus.textContent = '';
+      successPanel.hidden = false;
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Transaction was cancelled or failed.';
+    reviewStatus.classList.add('is-error');
     reviewStatus.textContent = `Deploy failed: ${msg}`;
   } finally {
     deployBtn.disabled = false;
