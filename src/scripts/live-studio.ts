@@ -287,6 +287,25 @@ deployBtn?.addEventListener('click', async () => {
       network: result.network,
     };
 
+    // Record deployment in D1 so it appears in /manage-token/ and /admin/
+    fetch('/api/deployments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mintAddress: result.mintAddress,
+        txSignature: result.txSignature,
+        walletAddress: wallet.address,
+        tokenName: name,
+        tokenSymbol: symbol,
+        program: result.program,
+        network: result.network,
+        metadataUri,
+        status: 'confirmed',
+      }),
+    }).catch(() => {
+      // Non-blocking: on-chain deployment already succeeded
+    });
+
     const mintExplorer = explorerAddressUrl(result.mintAddress, result.network);
     const txExplorer = explorerTxUrl(result.txSignature, result.network);
 

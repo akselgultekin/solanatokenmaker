@@ -1,6 +1,9 @@
 import type { Env } from '../functions/_lib/cf';
 import { onRequestPost as contactPost } from '../functions/api/contact';
-import { onRequestPost as deploymentsPost } from '../functions/api/deployments';
+import {
+  onRequestGet as deploymentsGet,
+  onRequestPost as deploymentsPost,
+} from '../functions/api/deployments';
 import { onRequestPost as uploadPost } from '../functions/api/upload';
 import { onRequestGet as adminOverviewGet } from '../functions/api/admin/overview';
 import {
@@ -26,8 +29,9 @@ export default {
     if (pathname === '/api/contact' && method === 'POST') {
       return contactPost({ request, env, params: {} });
     }
-    if (pathname === '/api/deployments' && method === 'POST') {
-      return deploymentsPost({ request, env, params: {} });
+    if (pathname === '/api/deployments') {
+      if (method === 'GET') return deploymentsGet({ request, env, params: {} });
+      if (method === 'POST') return deploymentsPost({ request, env, params: {} });
     }
     if (pathname === '/api/upload' && method === 'POST') {
       return uploadPost({ request, env, params: {} });

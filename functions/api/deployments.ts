@@ -8,6 +8,57 @@ import {
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 
+export async function onRequestGet(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  if (!env.DB) {
+    return jsonResponse(
+      { ok: false, error: 'Database binding (DB) is not configured yet.' },
+      503,
+    );
+  }
+
+  const url = new URL(request.url);
+  const wallet = (url.searchParams.get('wallet') ?? '').trim();
+  const networkParam = (url.searchParams.get('network') ?? '').trim();
+
+  if (!BASE58_RE.test(wallet)) {
+    return jsonResponse(
+      { ok: false, error: 'Valid Solana wallet address is required.' },
+      400,
+    );
+  }
+
+  try {
+    const query =
+      networkParam === 'mainnet' || networkParam === 'devnet'
+        ? env.DB.prepare(
+            `SELECT id, mint_address, tx_signature, wallet_address, token_name, token_symbol,
+                    program, fee_sol, network, metadata_uri, status, created_at
+             FROM deployments
+             WHERE wallet_address = ? AND network = ?
+             ORDER BY created_at DESC, id DESC
+             LIMIT 50`,
+          ).bind(wallet, networkParam)
+        : env.DB.prepare(
+            `SELECT id, mint_address, tx_signature, wallet_address, token_name, token_symbol,
+                    program, fee_sol, network, metadata_uri, status, created_at
+             FROM deployments
+             WHERE wallet_address = ?
+             ORDER BY created_at DESC, id DESC
+             LIMIT 50`,
+          ).bind(wallet);
+
+    const res = await query.all();
+    return jsonResponse({ ok: true, deployments: res.results });
+  } catch {
+    return jsonResponse(
+      { ok: false, error: 'Could not load deployments.' },
+      500,
+    );
+  }
+}
+
 export async function onRequestPost(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 

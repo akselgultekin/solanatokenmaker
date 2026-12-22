@@ -401,8 +401,21 @@ import '../../styles/admin.css';
       }
     };
 
-    const loadOverview = async (token: string) => {
-      showStatus('Loading data...');
+    const showLoginError = (text: string) => {
+      if (!loginError) return;
+      loginError.textContent = text;
+      loginError.hidden = !text;
+    };
+
+    const loadOverview = async (token: string, fromSubmit = false) => {
+      const submitBtn = loginForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (fromSubmit && submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+      }
+      if (!appSection?.hidden) {
+        showStatus('Loading data...');
+      }
       try {
         const res = await fetch('/api/admin/overview', {
           headers: { Authorization: `Bearer ${token}` },
@@ -411,22 +424,32 @@ import '../../styles/admin.css';
           setToken('');
           if (loginSection) loginSection.hidden = false;
           if (appSection) appSection.hidden = true;
-          if (loginError) {
-            loginError.textContent = 'Invalid admin token.';
-            loginError.hidden = false;
-          }
+          showLoginError('Invalid admin token. Please check your ADMIN_TOKEN secret in Cloudflare.');
           showStatus('');
           return;
         }
-        const data = (await res.json()) as OverviewPayload;
-        if (!res.ok || !data.ok) {
-          showStatus(data.error || 'Admin API is not configured yet.');
+        const rawText = await res.text();
+        let data: Partial<OverviewPayload> = {};
+        try {
+          data = JSON.parse(rawText) as OverviewPayload;
+        } catch {
+          data = {};
+        }
+        if (!res.ok || !data.ok || !data.summary) {
+          const msg =
+            data.error ||
+            `Admin API returned HTTP ${res.status}. Check Cloudflare D1 binding (DB) and ADMIN_TOKEN.`;
+          if (loginSection && !loginSection.hidden) {
+            showLoginError(msg);
+          } else {
+            showStatus(msg);
+          }
           return;
         }
 
         if (loginSection) loginSection.hidden = true;
         if (appSection) appSection.hidden = false;
-        if (loginError) loginError.hidden = true;
+        showLoginError('');
 
         const { summary } = data;
         document.querySelector('#kpi-total-deploys')!.textContent = String(summary.totalDeploys);
@@ -453,23 +476,35 @@ import '../../styles/admin.css';
           countriesWrap.hidden = summary.topCountries.length === 0;
         }
 
-        renderDeployments(data.deployments);
-        renderMessages(data.messages);
+        renderDeployments(data.deployments ?? []);
+        renderMessages(data.messages ?? []);
         showStatus('');
       } catch {
-        showStatus(
-          'Could not reach /api/admin/overview. Deploy to Cloudflare Pages with D1 binding to enable the admin API.',
-        );
+        const msg =
+          'Could not reach /api/admin/overview. Check your network connection or Cloudflare deployment.';
+        if (loginSection && !loginSection.hidden) {
+          showLoginError(msg);
+        } else {
+          showStatus(msg);
+        }
+      } finally {
+        if (fromSubmit && submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in to dashboard';
+        }
       }
     };
 
     loginForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const token = tokenInput?.value.trim() || '';
-      if (!token) return;
+      if (!token) {
+        showLoginError('Please enter your ADMIN_TOKEN.');
+        return;
+      }
       setToken(token);
-      if (loginError) loginError.hidden = true;
-      await loadOverview(token);
+      showLoginError('');
+      await loadOverview(token, true);
     });
 
     document.querySelector('#admin-refresh')?.addEventListener('click', () => {

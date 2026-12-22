@@ -73,6 +73,24 @@ const schema = {
       <p id="manage-lookup-status" class="manage-status" role="status" aria-live="polite"></p>
     </section>
 
+    <section id="wallet-tokens-section" class="manage-wallet-tokens" aria-labelledby="wallet-tokens-title">
+      <div class="manage-wallet-tokens-head">
+        <div>
+          <h2 id="wallet-tokens-title">Your tokens</h2>
+          <p id="wallet-tokens-status" class="manage-wallet-tokens-sub">
+            Connect your wallet to see tokens you created or hold on this network.
+          </p>
+        </div>
+        <button type="button" id="wallet-tokens-connect" class="manage-pill-btn">
+          Connect wallet
+        </button>
+        <button type="button" id="wallet-tokens-refresh" class="manage-pill-btn" hidden>
+          Refresh list
+        </button>
+      </div>
+      <div id="wallet-tokens-list" class="manage-token-list" hidden></div>
+    </section>
+
     <section id="manage-overview" class="manage-overview" hidden aria-label="Token mint summary">
       <article class="manage-stat">
         <span class="manage-stat-label">Standard</span>
@@ -275,6 +293,7 @@ const schema = {
     } from '../lib/solana-tx';
 
     const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+    const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
     const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
     const RPC_HOSTS: Record<SolanaNetwork, string> = {
       devnet: 'api.devnet.solana.com',
@@ -287,6 +306,195 @@ const schema = {
     const statusEl = document.querySelector<HTMLElement>('#manage-lookup-status');
     const overviewEl = document.querySelector<HTMLElement>('#manage-overview');
     const loadBtn = document.querySelector<HTMLButtonElement>('#manage-load-btn');
+    const walletTokensStatus = document.querySelector<HTMLElement>('#wallet-tokens-status');
+    const walletTokensList = document.querySelector<HTMLElement>('#wallet-tokens-list');
+    const walletTokensConnect = document.querySelector<HTMLButtonElement>('#wallet-tokens-connect');
+    const walletTokensRefresh = document.querySelector<HTMLButtonElement>('#wallet-tokens-refresh');
+
+    interface WalletTokenItem {
+      mint: string;
+      program: 'spl' | 'token2022';
+      name?: string;
+      symbol?: string;
+      balance?: string;
+      fromSite: boolean;
+    }
+
+    const loadWalletTokens = async () => {
+      const wallet = getWalletState()?.address ?? null;
+      const network: SolanaNetwork = networkSelect?.value === 'mainnet' ? 'mainnet' : 'devnet';
+      if (!walletTokensStatus || !walletTokensList) return;
+
+      if (!wallet) {
+        walletTokensStatus.textContent =
+          'Connect your wallet to see tokens you created or hold on this network.';
+        walletTokensList.replaceChildren();
+        walletTokensList.hidden = true;
+        if (walletTokensConnect) walletTokensConnect.hidden = false;
+        if (walletTokensRefresh) walletTokensRefresh.hidden = true;
+        return;
+      }
+
+      if (walletTokensConnect) walletTokensConnect.hidden = true;
+      if (walletTokensRefresh) walletTokensRefresh.hidden = false;
+      walletTokensStatus.textContent = `Loading tokens for ${shortenAddress(wallet)} on Solana ${network}...`;
+
+      const map = new Map<string, WalletTokenItem>();
+
+      // 1. Load tokens deployed through this site (D1)
+      try {
+        const res = await fetch(
+          `/api/deployments?wallet=${encodeURIComponent(wallet)}&network=${network}`,
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            ok?: boolean;
+            deployments?: Array<{
+              mint_address: string;
+              token_name: string;
+              token_symbol: string;
+              program: 'spl' | 'token2022';
+            }>;
+          };
+          for (const d of data.deployments ?? []) {
+            if (!d.mint_address) continue;
+            map.set(d.mint_address, {
+              mint: d.mint_address,
+              program: d.program === 'token2022' ? 'token2022' : 'spl',
+              name: d.token_name,
+              symbol: d.token_symbol,
+              fromSite: true,
+            });
+          }
+        }
+      } catch {
+        // Non-blocking: fall back to on-chain RPC discovery
+      }
+
+      // 2. Also discover on-chain token accounts owned by this wallet (SPL + Token-2022)
+      const endpoint = ['https:', '', RPC_HOSTS[network]].join('/');
+      const fetchByProgram = async (programId: string, program: 'spl' | 'token2022') => {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              id: 1,
+              method: 'getTokenAccountsByOwner',
+              params: [wallet, { programId }, { encoding: 'jsonParsed' }],
+            }),
+          });
+          const payload = (await res.json()) as {
+            result?: {
+              value?: Array<{
+                account?: {
+                  data?: {
+                    parsed?: {
+                      info?: {
+                        mint?: string;
+                        tokenAmount?: { uiAmountString?: string };
+                      };
+                    };
+                  };
+                };
+              }>;
+            };
+          };
+          for (const entry of payload.result?.value ?? []) {
+            const info = entry.account?.data?.parsed?.info;
+            const mint = info?.mint;
+            if (!mint) continue;
+            const balance = info?.tokenAmount?.uiAmountString ?? '';
+            const existing = map.get(mint);
+            if (existing) {
+              if (balance && !existing.balance) existing.balance = balance;
+            } else {
+              map.set(mint, { mint, program, balance, fromSite: false });
+            }
+          }
+        } catch {
+          // Ignore individual program RPC failures
+        }
+      };
+
+      await Promise.all([
+        fetchByProgram(TOKEN_PROGRAM, 'spl'),
+        fetchByProgram(TOKEN_2022_PROGRAM, 'token2022'),
+      ]);
+
+      const items = Array.from(map.values());
+      walletTokensList.replaceChildren();
+
+      if (items.length === 0) {
+        walletTokensStatus.textContent = `No tokens found for ${shortenAddress(wallet)} on Solana ${network}.`;
+        walletTokensList.hidden = true;
+        return;
+      }
+
+      walletTokensStatus.textContent =
+        `Found ${items.length} token${items.length === 1 ? '' : 's'} for ${shortenAddress(wallet)} on Solana ${network}.`;
+
+      for (const item of items) {
+        const row = document.createElement('div');
+        row.className = 'manage-token-row';
+
+        const main = document.createElement('div');
+        main.className = 'manage-token-row-main';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'manage-token-row-title';
+        const label = document.createElement('strong');
+        label.textContent = item.name
+          ? `${item.name}${item.symbol ? ` (${item.symbol})` : ''}`
+          : shortenAddress(item.mint);
+        titleRow.append(label);
+
+        const stdBadge = document.createElement('span');
+        stdBadge.className = `manage-token-badge${item.program === 'token2022' ? ' is-2022' : ''}`;
+        stdBadge.textContent = item.program === 'token2022' ? 'Token-2022' : 'Standard SPL';
+        titleRow.append(stdBadge);
+
+        if (item.fromSite) {
+          const siteBadge = document.createElement('span');
+          siteBadge.className = 'manage-token-badge is-site';
+          siteBadge.textContent = 'Created here';
+          titleRow.append(siteBadge);
+        }
+
+        const meta = document.createElement('span');
+        meta.className = 'manage-token-row-meta';
+        meta.textContent = item.balance ? `${item.mint} · Balance: ${item.balance}` : item.mint;
+
+        main.append(titleRow, meta);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'manage-pill-btn';
+        btn.textContent = 'Inspect';
+        btn.addEventListener('click', () => {
+          if (mintInput) mintInput.value = item.mint;
+          if (networkSelect) networkSelect.value = network;
+          inspectMint(item.mint, network);
+          overviewEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        row.append(main, btn);
+        walletTokensList.append(row);
+      }
+
+      walletTokensList.hidden = false;
+    };
+
+    walletTokensConnect?.addEventListener('click', () => {
+      document.querySelector<HTMLDialogElement>('#wallet-dialog')?.showModal();
+    });
+    walletTokensRefresh?.addEventListener('click', () => {
+      loadWalletTokens();
+    });
+    networkSelect?.addEventListener('change', () => {
+      loadWalletTokens();
+    });
 
     let loadedMint: string | null = null;
     let loadedProgram: 'spl' | 'token2022' = 'spl';
@@ -347,7 +555,11 @@ const schema = {
       }
     };
 
-    onWalletChange(() => updateAuthorityMatches());
+    onWalletChange(() => {
+      updateAuthorityMatches();
+      loadWalletTokens();
+    });
+    loadWalletTokens();
 
     const inspectMint = async (mint: string, network: SolanaNetwork) => {
       if (!BASE58_RE.test(mint)) {

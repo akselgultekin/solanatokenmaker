@@ -293,6 +293,97 @@
   cursor: not-allowed;
 }
 
+.manage-wallet-tokens {
+  padding: 1.35rem 1.5rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  margin-bottom: 1.75rem;
+}
+
+.manage-wallet-tokens-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.manage-wallet-tokens-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.manage-wallet-tokens-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.manage-token-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.manage-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+}
+
+.manage-token-row-main {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.manage-token-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+}
+
+.manage-token-row-meta {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.manage-token-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.manage-token-badge.is-site {
+  border-color: var(--purple-border);
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.manage-token-badge.is-2022 {
+  border-color: rgba(20, 241, 149, 0.45);
+  color: var(--green);
+}
+
 @media (max-width: 900px) {
   .manage-lookup-row {
     grid-template-columns: 1fr;
