@@ -52,7 +52,7 @@ const authorityRows = [
       <Icon name="chevron" size={14} />
       <span>Token studio</span>
       <span class="creator-mode">
-        <span class="status-dot"></span> DEVNET TESTNET READY
+        <span class="status-dot"></span> DEVNET &amp; MAINNET READY
       </span>
     </div>
     <div class="creator-heading">
@@ -84,8 +84,8 @@ const authorityRows = [
         Self-custody studio.{' '}
         <span>
           Connect Phantom, Solflare, or Backpack to check live RPC rent costs,
-          pin logo/metadata to IPFS, and export your configuration. On-chain
-          minting runs on Devnet first.
+          pin logo/metadata to IPFS, and deploy on Solana Devnet (free test) or
+          Mainnet.
         </span>
       </p>
     </div>
@@ -292,13 +292,14 @@ const authorityRows = [
           <details
             class="creator-card compact-settings"
             id="recipient-settings"
+            open
           >
             <summary>
               <span>
                 <Icon name="wallet" size={21} />
                 <span>
-                  <strong>Recipient & network</strong>
-                  <small>Your wallet and Devnet by default.</small>
+                  <strong>Recipient &amp; network</strong>
+                  <small>Choose the receiving wallet and live Solana network.</small>
                 </span>
               </span>
               <DisclosureCue />
@@ -332,14 +333,15 @@ const authorityRows = [
               </p>
               <div class="network-preference">
                 <div class="creator-field">
-                  <label for="network">Network for your configuration</label>
+                  <label for="network">Network for deployment</label>
                   <select id="network" name="network">
-                    <option value="devnet">Devnet — test network</option>
+                    <option value="devnet">Devnet — test network (free)</option>
                     <option value="mainnet">Mainnet — real assets</option>
                   </select>
                   <p class="field-help">
-                    This only labels your draft. This frontend does not connect
-                    to either network or calculate live fees.
+                    Choose the live Solana network for deployment and fee
+                    estimates. Make sure your wallet is switched to the same
+                    network.
                   </p>
                 </div>
               </div>
