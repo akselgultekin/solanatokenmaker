@@ -13,6 +13,7 @@ export const GET: APIRoute = ({ site }) => {
     '/manage-token/',
     '/features/',
     '/pricing/',
+    '/tools/',
     '/tools/supply-calculator/',
     '/tools/metadata-generator/',
     '/tools/transfer-fee-calculator/',

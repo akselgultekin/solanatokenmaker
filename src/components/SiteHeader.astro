@@ -44,7 +44,7 @@ const { active, showWallet = true } = Astro.props;
       Guides
     </a>
     <a
-      href="/tools/supply-calculator/"
+      href="/tools/"
       aria-current={active === 'tools' ? 'page' : undefined}
     >
       Tools
@@ -110,14 +110,17 @@ const { active, showWallet = true } = Astro.props;
     <a href="/guides/" aria-current={active === 'guides' ? 'page' : undefined}>
       Guides
     </a>
-    <a
-      href="/tools/supply-calculator/"
-      aria-current={active === 'tools' ? 'page' : undefined}
-    >
+    <a href="/tools/" aria-current={active === 'tools' ? 'page' : undefined}>
+      All tools
+    </a>
+    <a href="/tools/supply-calculator/">
       Supply calculator
     </a>
     <a href="/tools/metadata-generator/">
       Metadata JSON generator
+    </a>
+    <a href="/tools/transfer-fee-calculator/">
+      Transfer fee calculator
     </a>
     <a href="/contact/" aria-current={active === 'contact' ? 'page' : undefined}>
       Contact

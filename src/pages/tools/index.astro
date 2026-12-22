@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import WalletDialog from '../../components/WalletDialog.astro';
+import Icon from '../../components/Icon.astro';
+import { TOKEN_PRICING } from '../../lib/pricing';
+import '../../styles/guides.css';
+import '../../styles/tools.css';
+
+const tools = [
+  {
+    index: '01',
+    category: 'SPL & TOKEN-2022',
+    badge: 'Free tool',
+    title: 'Supply & decimals calculator',
+    description:
+      'Convert human-readable supply and decimals into exact raw on-chain base units (u64) and check Solana limits before minting.',
+    href: '/tools/supply-calculator/',
+    cta: 'Open calculator',
+  },
+  {
+    index: '02',
+    category: 'OFF-CHAIN JSON',
+    badge: 'Free tool',
+    title: 'Metadata JSON generator',
+    description:
+      'Build clean, wallet-friendly off-chain metadata JSON with live UTF-8 byte counters, social links, copy, and download.',
+    href: '/tools/metadata-generator/',
+    cta: 'Open generator',
+  },
+  {
+    index: '03',
+    category: 'TOKEN-2022 EXTENSION',
+    badge: 'Free tool',
+    title: 'Transfer fee calculator',
+    description:
+      'Estimate basis points (bps), withheld fees per transfer, maximum fee caps, net amount received, and projected daily/monthly fees.',
+    href: '/tools/transfer-fee-calculator/',
+    cta: 'Open calculator',
+  },
+];
+
+const title = 'Free Solana Token Tools — Calculators & Generators | Solana Token Maker';
+const description =
+  'Free browser-only Solana token tools: supply & decimals calculator (u64), metadata JSON generator, and Token-2022 transfer fee calculator. No wallet required.';
+
+const pageUrl = new URL('/tools/', Astro.site).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free Solana Token Tools',
+  url: pageUrl,
+  description,
+  inLanguage: 'en',
+  hasPart: tools.map((tool) => ({
+    '@type': 'WebApplication',
+    name: tool.title,
+    url: new URL(tool.href, Astro.site).toString(),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    description: tool.description,
+  })),
+};
+---
+
+<Base title={title} description={description} schema={jsonLd}>
+  <SiteHeader active="tools" />
+
+  <main id="main" class="guides-page container">
+    <nav class="guides-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <Icon name="chevron" size={14} />
+      <span aria-current="page">Tools</span>
+    </nav>
+
+    <section class="guides-hero" aria-labelledby="tools-hub-title">
+      <span class="eyebrow">
+        <span class="status-dot"></span> FREE SOLANA MICRO-TOOLS
+      </span>
+      <h1 id="tools-hub-title">
+        Plan every number.
+        <br /> Before you <span class="heading-accent">mint.</span>
+      </h1>
+      <p class="guides-hero-lead">
+        Browser-only utilities for Solana token creators. Check raw supply
+        limits, prepare metadata JSON, and model Token-2022 transfer fees with
+        no wallet required.
+      </p>
+    </section>
+
+    <section class="guides-grid" aria-label="Available tools">
+      {tools.map((tool) => (
+        <a class="guide-card" href={tool.href}>
+          <div class="guide-card-meta">
+            <span>
+              {tool.index} / {tool.category}
+            </span>
+            <span>{tool.badge}</span>
+          </div>
+          <h2>{tool.title}</h2>
+          <p>{tool.description}</p>
+          <div class="guide-card-footer">
+            <span>{tool.cta}</span>
+            <Icon name="arrow" size={18} />
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <aside class="guide-pricing-note" aria-label="Token Studio pricing overview">
+      <p>
+        <strong>Ready to launch your token?</strong> Service fees start at{' '}
+        {TOKEN_PRICING.spl.serviceFee} SOL ({TOKEN_PRICING.spl.label}) and{' '}
+        {TOKEN_PRICING.token2022.serviceFee} SOL ({TOKEN_PRICING.token2022.label}
+        ), with logo, metadata, links, and authority choices included. Network
+        fees and account balances are separate.
+      </p>
+      <a class="button button-dark" href="/create-token/">
+        Open Token Studio <Icon name="arrow" size={18} />
+      </a>
+    </aside>
+  </main>
+
+  <SiteFooter />
+
+  <WalletDialog buttonText="Continue exploring tools" />
+</Base>
