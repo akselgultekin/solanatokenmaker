@@ -584,7 +584,10 @@ function renderReview() {
     revokeUpdate: value('updateAuthority') === 'revoke',
     extensionCount: config.extensions.length,
   });
-  const estTotal = (fee.totalServiceFeeSol + fee.estimatedNetworkRentSol).toFixed(2);
+  const estTotal = (fee.totalServiceFeeSol + fee.estimatedNetworkRentSol)
+    .toFixed(3)
+    .replace(/0+$/, '')
+    .replace(/\.$/, '');
   const priceRows: [string, string][] = [
     ...fee.items.map((item): [string, string] => [item.label, `${item.amountFormatted} SOL`]),
     ['Service fee subtotal', `${fee.totalServiceFee} SOL`],
