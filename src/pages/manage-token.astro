@@ -283,7 +283,7 @@ const schema = {
   <WalletDialog buttonText="Continue managing" />
 
   <script>
-    import { getWalletState, onWalletChange, shortenAddress, type SolanaNetwork } from '../lib/wallet';
+    import { getWalletState, onWalletChange, rpcEndpoint, shortenAddress, type SolanaNetwork } from '../lib/wallet';
     import {
       burnTokensOnChain,
       explorerTxUrl,
@@ -297,10 +297,6 @@ const schema = {
     const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
     const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
     const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
-    const RPC_HOSTS: Record<SolanaNetwork, string> = {
-      devnet: 'api.devnet.solana.com',
-      mainnet: 'api.mainnet-beta.solana.com',
-    };
 
     const form = document.querySelector<HTMLFormElement>('#manage-lookup-form');
     const mintInput = document.querySelector<HTMLInputElement>('#mint-address-input');
@@ -374,7 +370,7 @@ const schema = {
       }
 
       // 2. Also discover on-chain token accounts owned by this wallet (SPL + Token-2022)
-      const endpoint = ['https:', '', RPC_HOSTS[network]].join('/');
+      const endpoint = rpcEndpoint(network);
       const fetchByProgram = async (programId: string, program: 'spl' | 'token2022') => {
         try {
           const res = await fetch(endpoint, {
@@ -573,7 +569,7 @@ const schema = {
       if (loadBtn) loadBtn.disabled = true;
 
       try {
-        const endpoint = ['https:', '', RPC_HOSTS[network]].join('/');
+        const endpoint = rpcEndpoint(network);
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

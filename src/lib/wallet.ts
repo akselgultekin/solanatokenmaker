@@ -54,6 +54,11 @@ const RPC_HOSTS: Record<SolanaNetwork, string> = {
 };
 
 export function rpcEndpoint(network: SolanaNetwork): string {
+  const custom =
+    network === 'mainnet'
+      ? (import.meta.env.PUBLIC_SOLANA_RPC_MAINNET as string | undefined)?.trim()
+      : (import.meta.env.PUBLIC_SOLANA_RPC_DEVNET as string | undefined)?.trim();
+  if (custom) return custom;
   return ['https:', '', RPC_HOSTS[network]].join('/');
 }
 
