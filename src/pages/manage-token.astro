@@ -289,7 +289,9 @@ const schema = {
       explorerTxUrl,
       mintMoreTokensOnChain,
       revokeAuthorityOnChain,
+      revokeUpdateAuthorityOnChain,
       setAccountFreezeOnChain,
+      updateMetadataUriOnChain,
     } from '../lib/solana-tx';
 
     const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -738,11 +740,22 @@ const schema = {
               targetTokenAccount: target,
               freeze: actionName === 'Freeze account',
             });
+          } else if (actionName === 'Revoke Update Authority') {
+            sig = await revokeUpdateAuthorityOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+            });
+          } else if (actionName === 'Update metadata URI') {
+            const newUri = (document.querySelector<HTMLInputElement>('#new-metadata-uri')?.value || '').trim();
+            sig = await updateMetadataUriOnChain({
+              network: loadedNetwork,
+              program: loadedProgram,
+              mintAddress: loadedMint,
+              newUri,
+            });
           } else {
-            setTxNote(
-              note,
-              'On-chain metadata update requires the Metaplex Token Metadata program (or Token-2022 metadata extension) and will be added next.',
-            );
+            setTxNote(note, `Unknown action: ${actionName}`);
             return;
           }
 

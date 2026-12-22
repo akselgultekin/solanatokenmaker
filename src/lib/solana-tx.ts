@@ -9,19 +9,34 @@ import {
 } from '@solana/web3.js';
 import {
   AuthorityType,
+  ExtensionType,
+  LENGTH_SIZE,
   MINT_SIZE,
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
+  TYPE_SIZE,
   createAssociatedTokenAccountInstruction,
   createBurnInstruction,
   createFreezeAccountInstruction,
+  createInitializeMetadataPointerInstruction,
   createInitializeMintInstruction,
   createMintToInstruction,
   createSetAuthorityInstruction,
   createThawAccountInstruction,
   getAssociatedTokenAddressSync,
   getMinimumBalanceForRentExemptMint,
+  getMintLen,
 } from '@solana/spl-token';
+import {
+  createMetadataAccountV3Instruction,
+  createToken2022MetadataInitInstruction,
+  createToken2022RevokeUpdateAuthorityInstruction,
+  createToken2022UpdateUriInstruction,
+  deriveMetadataPda,
+  estimateToken2022MetadataSize,
+  parseMetaplexMetadataAccount,
+  updateMetadataAccountV2Instruction,
+} from './metadata-tx';
 import {
   getWalletState,
   rpcEndpoint,
@@ -39,6 +54,7 @@ export interface CreateTokenParams {
   decimals: number;
   revokeMint: boolean;
   revokeFreeze: boolean;
+  revokeMetadataUpdate?: boolean;
   recipientAddress?: string | null;
   metadataUri?: string;
 }
@@ -174,6 +190,8 @@ export async function createTokenOnChain(
   const programId = getProgramId(params.program);
   const decimals = Math.max(0, Math.min(9, Math.floor(params.decimals)));
   const rawSupply = parseSupplyToRawUnits(params.supply, decimals);
+  const metadataUri = (params.metadataUri || '').trim();
+  const isImmutable = Boolean(params.revokeMetadataUpdate);
 
   const treasuryRaw = getTreasuryAddress();
   if (params.network === 'mainnet' && !treasuryRaw) {
@@ -187,7 +205,6 @@ export async function createTokenOnChain(
     : payer;
 
   const mintKeypair = Keypair.generate();
-  const rentLamports = await getMinimumBalanceForRentExemptMint(connection);
   const ata = getAssociatedTokenAddressSync(
     mintKeypair.publicKey,
     recipient,
@@ -196,21 +213,89 @@ export async function createTokenOnChain(
   );
 
   const tx = new Transaction();
+  let rentLamports: number;
+
+  if (params.program === 'token2022') {
+    const mintLen = getMintLen([ExtensionType.MetadataPointer]);
+    const metadataSize = estimateToken2022MetadataSize(
+      params.name,
+      params.symbol,
+      metadataUri,
+    );
+    const totalSpaceForRent = mintLen + TYPE_SIZE + LENGTH_SIZE + metadataSize;
+    rentLamports = await connection.getMinimumBalanceForRentExemption(totalSpaceForRent);
+
+    tx.add(
+      SystemProgram.createAccount({
+        fromPubkey: payer,
+        newAccountPubkey: mintKeypair.publicKey,
+        space: mintLen,
+        lamports: rentLamports,
+        programId,
+      }),
+      createInitializeMetadataPointerInstruction(
+        mintKeypair.publicKey,
+        payer,
+        mintKeypair.publicKey,
+        programId,
+      ),
+      createInitializeMintInstruction(
+        mintKeypair.publicKey,
+        decimals,
+        payer,
+        params.revokeFreeze ? null : payer,
+        programId,
+      ),
+      createToken2022MetadataInitInstruction({
+        mint: mintKeypair.publicKey,
+        updateAuthority: payer,
+        mintAuthority: payer,
+        name: params.name,
+        symbol: params.symbol,
+        uri: metadataUri,
+      }),
+    );
+
+    if (isImmutable) {
+      tx.add(
+        createToken2022RevokeUpdateAuthorityInstruction({
+          mint: mintKeypair.publicKey,
+          updateAuthority: payer,
+        }),
+      );
+    }
+  } else {
+    rentLamports = await getMinimumBalanceForRentExemptMint(connection);
+
+    tx.add(
+      SystemProgram.createAccount({
+        fromPubkey: payer,
+        newAccountPubkey: mintKeypair.publicKey,
+        space: MINT_SIZE,
+        lamports: rentLamports,
+        programId,
+      }),
+      createInitializeMintInstruction(
+        mintKeypair.publicKey,
+        decimals,
+        payer,
+        params.revokeFreeze ? null : payer,
+        programId,
+      ),
+      createMetadataAccountV3Instruction({
+        mint: mintKeypair.publicKey,
+        mintAuthority: payer,
+        payer,
+        updateAuthority: payer,
+        name: params.name,
+        symbol: params.symbol,
+        uri: metadataUri,
+        isMutable: !isImmutable,
+      }),
+    );
+  }
+
   tx.add(
-    SystemProgram.createAccount({
-      fromPubkey: payer,
-      newAccountPubkey: mintKeypair.publicKey,
-      space: MINT_SIZE,
-      lamports: rentLamports,
-      programId,
-    }),
-    createInitializeMintInstruction(
-      mintKeypair.publicKey,
-      decimals,
-      payer,
-      params.revokeFreeze ? null : payer,
-      programId,
-    ),
     createAssociatedTokenAccountInstruction(payer, ata, recipient, mintKeypair.publicKey, programId),
     createMintToInstruction(mintKeypair.publicKey, ata, payer, rawSupply, [], programId),
   );
@@ -240,12 +325,19 @@ export async function createTokenOnChain(
     );
   }
 
-  const txSignature = await signSendAndConfirm(connection, tx, payer, provider, params.network, [
-    mintKeypair,
-  ], rentLamports + 3_000_000 + Math.round(feeChargedSol * LAMPORTS_PER_SOL));
+  const metadataExtraRentEstimate = params.program === 'spl' ? 16_000_000 : 0;
+  const txSignature = await signSendAndConfirm(
+    connection,
+    tx,
+    payer,
+    provider,
+    params.network,
+    [mintKeypair],
+    rentLamports + metadataExtraRentEstimate + 3_000_000 + Math.round(feeChargedSol * LAMPORTS_PER_SOL),
+  );
   const mintAddress = mintKeypair.publicKey.toBase58();
 
-  // Record deployment in Cloudflare D1 so it appears immediately in /admin/
+  // Record deployment in Cloudflare D1 so it appears immediately in /admin/ and /manage-token/
   try {
     await fetch('/api/deployments', {
       method: 'POST',
@@ -258,7 +350,7 @@ export async function createTokenOnChain(
         tokenSymbol: params.symbol,
         program: params.program,
         network: params.network,
-        metadataUri: params.metadataUri || '',
+        metadataUri,
         status: 'confirmed',
       }),
     });
@@ -321,6 +413,83 @@ export async function revokeAuthorityOnChain(opts: {
   const tx = new Transaction().add(
     createSetAuthorityInstruction(mint, payer, type, null, [], programId),
   );
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
+}
+
+export async function updateMetadataUriOnChain(opts: {
+  network: SolanaNetwork;
+  program: 'spl' | 'token2022';
+  mintAddress: string;
+  newUri: string;
+}): Promise<string> {
+  const { payer, provider } = requireWallet();
+  const connection = new Connection(rpcEndpoint(opts.network), 'confirmed');
+  const mint = new PublicKey(opts.mintAddress);
+  const newUri = opts.newUri.trim();
+  if (!newUri) {
+    throw new Error('Please enter a valid metadata URI (IPFS or HTTPS).');
+  }
+
+  const tx = new Transaction();
+  if (opts.program === 'token2022') {
+    tx.add(
+      createToken2022UpdateUriInstruction({
+        mint,
+        updateAuthority: payer,
+        newUri,
+      }),
+    );
+  } else {
+    const metadataPda = deriveMetadataPda(mint);
+    const info = await connection.getAccountInfo(metadataPda, 'confirmed');
+    if (!info) {
+      throw new Error('No Metaplex metadata account found for this SPL mint yet.');
+    }
+    const parsed = parseMetaplexMetadataAccount(info.data);
+    tx.add(
+      updateMetadataAccountV2Instruction({
+        mint,
+        updateAuthority: payer,
+        newData: {
+          name: parsed.name,
+          symbol: parsed.symbol,
+          uri: newUri,
+          sellerFeeBasisPoints: parsed.sellerFeeBasisPoints,
+        },
+      }),
+    );
+  }
+
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
+}
+
+export async function revokeUpdateAuthorityOnChain(opts: {
+  network: SolanaNetwork;
+  program: 'spl' | 'token2022';
+  mintAddress: string;
+}): Promise<string> {
+  const { payer, provider } = requireWallet();
+  const connection = new Connection(rpcEndpoint(opts.network), 'confirmed');
+  const mint = new PublicKey(opts.mintAddress);
+
+  const tx = new Transaction();
+  if (opts.program === 'token2022') {
+    tx.add(
+      createToken2022RevokeUpdateAuthorityInstruction({
+        mint,
+        updateAuthority: payer,
+      }),
+    );
+  } else {
+    tx.add(
+      updateMetadataAccountV2Instruction({
+        mint,
+        updateAuthority: payer,
+        isMutable: false,
+      }),
+    );
+  }
+
   return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
 }
 
