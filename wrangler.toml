@@ -7,8 +7,12 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-# Bindings & secrets are configured directly in the Cloudflare Dashboard:
-#   Settings -> Bindings -> Add D1 database (Variable name: DB)
+[[d1_databases]]
+binding = "DB"
+database_name = "solana-token-maker-db"
+database_id = "494f0a18-460e-491f-a5ba-e7f6082e7646"
+
+# Secrets are configured directly in the Cloudflare Dashboard:
 #   Settings -> Variables and Secrets:
 #     ADMIN_TOKEN        (long random string for /admin/ login)
 #     PINATA_JWT         (Pinata API JWT with pinFileToIPFS + pinJSONToIPFS permissions)
