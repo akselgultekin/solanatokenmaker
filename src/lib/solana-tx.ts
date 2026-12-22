@@ -1,4 +1,4 @@
-import { Buffer } from 'buffer';
+import './polyfills';
 import {
   Connection,
   Keypair,
@@ -29,10 +29,6 @@ import {
   type SolanaWalletProvider,
 } from './wallet';
 
-// Ensure Buffer is defined globally for @solana/web3.js inside browsers.
-if (typeof globalThis !== 'undefined' && !('Buffer' in globalThis)) {
-  (globalThis as unknown as { Buffer: typeof Buffer }).Buffer = Buffer;
-}
 
 export interface CreateTokenParams {
   network: SolanaNetwork;
@@ -96,15 +92,39 @@ function requireWallet(): { payer: PublicKey; provider: SolanaWalletProvider; ad
   };
 }
 
+function formatWalletError(err: unknown, network: SolanaNetwork): Error {
+  const raw = err instanceof Error ? err.message : String(err ?? 'Unknown error');
+  if (raw.toLowerCase().includes('unexpected error')) {
+    return new Error(
+      `Wallet rejected or failed to simulate the transaction on ${network}. ` +
+      `Make sure Phantom is set to Solana ${network === 'devnet' ? 'Devnet (Developer Settings -> Testnet Mode)' : 'Mainnet'}, ` +
+      `and has enough SOL for rent + fees.`,
+    );
+  }
+  return new Error(raw);
+}
+
 async function signSendAndConfirm(
   connection: Connection,
   tx: Transaction,
   payer: PublicKey,
   provider: SolanaWalletProvider,
+  network: SolanaNetwork,
   extraSigners: Keypair[] = [],
+  minRequiredLamports = 5_000_000,
 ): Promise<string> {
-  // Use 'finalized' blockhash so all RPC nodes behind public load balancers recognize it
-  // and the user has more time to approve in Phantom without "Blockhash not found".
+  const balance = await connection.getBalance(payer, 'confirmed');
+  if (balance < minRequiredLamports) {
+    const haveSol = (balance / LAMPORTS_PER_SOL).toFixed(4);
+    const needSol = (minRequiredLamports / LAMPORTS_PER_SOL).toFixed(4);
+    throw new Error(
+      network === 'devnet'
+        ? `Insufficient Devnet SOL (${haveSol} SOL found, ~${needSol} SOL needed). Get free test SOL from faucet.solana.com (select devnet).`
+        : `Insufficient SOL balance (${haveSol} SOL found, ~${needSol} SOL needed).`,
+    );
+  }
+
+  // 'finalized' blockhash ensures all load-balanced RPC nodes recognize it immediately.
   const latest = await connection.getLatestBlockhash('finalized');
   tx.feePayer = payer;
   tx.recentBlockhash = latest.blockhash;
@@ -114,18 +134,24 @@ async function signSendAndConfirm(
   }
 
   let signature: string;
-  if (typeof provider.signAndSendTransaction === 'function') {
-    const res = await provider.signAndSendTransaction(tx);
-    signature = res.signature;
-  } else if (typeof provider.signTransaction === 'function') {
-    const signed = await provider.signTransaction(tx);
-    signature = await connection.sendRawTransaction(signed.serialize(), {
-      skipPreflight: false,
-      preflightCommitment: 'confirmed',
-      maxRetries: 3,
-    });
-  } else {
-    throw new Error('Connected wallet does not support transaction signing.');
+  try {
+    // Prefer signTransaction + sendRawTransaction so real RPC errors surface
+    // instead of Phantom's opaque "Unexpected error" on partialSign+signAndSendTransaction.
+    if (typeof provider.signTransaction === 'function') {
+      const signed = await provider.signTransaction(tx);
+      signature = await connection.sendRawTransaction(signed.serialize(), {
+        skipPreflight: false,
+        preflightCommitment: 'confirmed',
+        maxRetries: 5,
+      });
+    } else if (typeof provider.signAndSendTransaction === 'function') {
+      const res = await provider.signAndSendTransaction(tx);
+      signature = res.signature;
+    } else {
+      throw new Error('Connected wallet does not support transaction signing.');
+    }
+  } catch (err) {
+    throw formatWalletError(err, network);
   }
 
   await connection.confirmTransaction(
@@ -214,9 +240,9 @@ export async function createTokenOnChain(
     );
   }
 
-  const txSignature = await signSendAndConfirm(connection, tx, payer, provider, [
+  const txSignature = await signSendAndConfirm(connection, tx, payer, provider, params.network, [
     mintKeypair,
-  ]);
+  ], rentLamports + 3_000_000 + Math.round(feeChargedSol * LAMPORTS_PER_SOL));
   const mintAddress = mintKeypair.publicKey.toBase58();
 
   // Record deployment in Cloudflare D1 so it appears immediately in /admin/
@@ -274,7 +300,7 @@ export async function mintMoreTokensOnChain(opts: {
   }
   tx.add(createMintToInstruction(mint, ata, payer, rawAmount, [], programId));
 
-  return signSendAndConfirm(connection, tx, payer, provider);
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
 }
 
 export async function revokeAuthorityOnChain(opts: {
@@ -295,7 +321,7 @@ export async function revokeAuthorityOnChain(opts: {
   const tx = new Transaction().add(
     createSetAuthorityInstruction(mint, payer, type, null, [], programId),
   );
-  return signSendAndConfirm(connection, tx, payer, provider);
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
 }
 
 export async function burnTokensOnChain(opts: {
@@ -315,7 +341,7 @@ export async function burnTokensOnChain(opts: {
   const tx = new Transaction().add(
     createBurnInstruction(ata, mint, payer, rawAmount, [], programId),
   );
-  return signSendAndConfirm(connection, tx, payer, provider);
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
 }
 
 export async function setAccountFreezeOnChain(opts: {
@@ -336,7 +362,7 @@ export async function setAccountFreezeOnChain(opts: {
       ? createFreezeAccountInstruction(target, mint, payer, [], programId)
       : createThawAccountInstruction(target, mint, payer, [], programId),
   );
-  return signSendAndConfirm(connection, tx, payer, provider);
+  return signSendAndConfirm(connection, tx, payer, provider, opts.network, [], 3_000_000);
 }
 
 export function explorerTxUrl(signature: string, network: SolanaNetwork): string {
