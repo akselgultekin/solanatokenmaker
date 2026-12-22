@@ -735,6 +735,9 @@ body {
   border-color: #6d28d9;
   color: #ffffff;
 }
+:root[data-theme='light'] .program-option input:checked + .program-choice .program-price strong {
+  color: #ffffff !important;
+}
 :root[data-theme='light'] .program-choice strong,
 :root[data-theme='light'] .program-choice > span:nth-child(2),
 :root[data-theme='light'] .program-choice small,
